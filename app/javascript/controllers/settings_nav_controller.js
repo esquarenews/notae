@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   connect() {
-    this.viewportQuery = window.matchMedia("(max-width: 880px)")
+    this.viewportQuery = window.matchMedia("(max-width: 960px)")
     this.onViewportChange = () => this.syncState()
     this.wasMobile = this.viewportQuery.matches
 

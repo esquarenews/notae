@@ -70,6 +70,17 @@ RSpec.describe "Responsive workspace navigation", type: :system do
     expect(page).to have_css(".notae-calendar-options[open] .notae-kalendarium-filter-controls")
   end
 
+  it "keeps the selected settings beside navigation on desktop and above the fold on tablet" do
+    page.current_window.resize_to(1280, 900)
+    visit workspace_preferences_path(workspace_slug: workspace.slug)
+    expect(page).to have_css(".notae-shell:not(.is-layout-hydrating)")
+    heading = find("h2", text: "Appearance")
+    expect(heading.evaluate_script("this.getBoundingClientRect().bottom < innerHeight")).to be(true)
+    page.current_window.resize_to(920, 900)
+    expect(page).to have_css(".notae-settings-mobile-accordion:not([open]) summary")
+    expect(heading.evaluate_script("this.getBoundingClientRect().bottom < innerHeight")).to be(true)
+  end
+
   it "fits the meeting capture tools within a narrow phone viewport" do
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 320, height: 720, deviceScaleFactor: 1, mobile: true)
     visit workspace_meetings_path(workspace_slug: workspace.slug)

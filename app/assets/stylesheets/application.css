@@ -9223,15 +9223,10 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
   gap: 0;
 }
 
-@media (max-width: 1500px) {
+@media (min-width: 961px) and (max-width: 1500px) {
   .notae-shell:not(.is-ai-rail-collapsed):not(.is-ai-compact-viewport) .notae-settings-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(9rem, 24%) minmax(0, 1fr);
     min-height: auto;
-  }
-
-  .notae-shell:not(.is-ai-rail-collapsed):not(.is-ai-compact-viewport) .notae-settings-nav {
-    border-right: 0;
-    border-bottom: 1px solid #e7e5e4;
   }
 
   .notae-shell:not(.is-ai-rail-collapsed):not(.is-ai-compact-viewport) .notae-settings-content {
