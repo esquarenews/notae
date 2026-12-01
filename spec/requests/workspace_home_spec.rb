@@ -247,7 +247,8 @@ RSpec.describe "Workspace home", type: :request do
       expect(calendar_frame["data-notification-bar-calendar-src"]).to eq(calendar_widget_path)
       expect(alerts).to be_present
       expect(alerts.element_children).to be_empty
-      expect(document.text).not_to include("Client review")
+      expect(bar.text).not_to include("Client review")
+      expect(document.at_css(".notae-home-agenda-list").text).to include("Client review")
       expect(document.text).not_to include("1 email just came in")
       expect(document.text).not_to include("1 new workspace update")
       expect(document.text).not_to include("Unread inbox messages")
@@ -461,13 +462,13 @@ RSpec.describe "Workspace home", type: :request do
     expect(response.body).to include("Library")
   end
 
-  it "renders the daily brief without surfacing legacy proactive suggestions" do
+  it "shows the agenda and keeps existing daily briefs accessible through their own page" do
     user = User.create!(email: "home-knowledge-owner@example.com", password: "password123")
     workspace = Workspace.create!(name: "Knowledge home", slug: "knowledge-home")
     Membership.create!(workspace: workspace, user: user, role: :owner)
     Database.create!(workspace: workspace, name: "Tasks")
 
-    KnowledgeSuggestion.create!(
+    brief = KnowledgeSuggestion.create!(
       workspace: workspace,
       user: user,
       kind: KnowledgeSuggestion::KIND_DAILY_SUMMARY,
@@ -501,18 +502,13 @@ RSpec.describe "Workspace home", type: :request do
     get workspace_path(workspace.slug)
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Daily workspace brief")
-    expect(response.body).to include("Next brief")
-    expect(response.body).to include("Review the critical blockers before noon. [1]")
-    expect(response.body).to include("Important updates")
-    expect(response.body).to include("Agent draft actions")
-    expect(response.body).to include("knowledge-suggestion-")
-    expect(response.body).not_to include("Escalate the approval gap this afternoon. [1]")
-    expect(response.body).to include("Choose tasks grid")
-    expect(response.body).to include("Create Nota")
-    expect(response.body).to include("Open Kalendārium")
-    expect(response.body).to include("Dismiss")
-    expect(response.body).not_to include("notae-knowledge-overlay")
+    expect(response.body).to include("Today’s calendar", "Task lists", "Important updates", "Agent draft actions")
+    expect(response.body).not_to include("Next brief", brief.summary, "Escalate the approval gap this afternoon. [1]")
+
+    get workspace_path(workspace.slug, show_home: 1, knowledge_suggestion_id: brief.id)
+    expect(response).to redirect_to(knowledge_suggestion_path(workspace_slug: workspace.slug, id: brief.id, anchor: "knowledge-suggestion-#{brief.id}"))
+    follow_redirect!
+    expect(response.body).to include(brief.summary)
 
     get workspace_ai_assistant_panel_path(workspace_slug: workspace.slug)
 
@@ -566,109 +562,16 @@ RSpec.describe "Workspace home", type: :request do
     expect(response.body).not_to include("Newest suggestion")
   end
 
-  it "queues a daily brief in the background and shows pending state instead of blocking the page load" do
-    user = User.create!(email: "home-knowledge-daily-pending@example.com", password: "password123", openai_api_key: "sk-test")
-    workspace = Workspace.create!(name: "Knowledge daily pending", slug: "knowledge-daily-pending")
+  it "renders an empty agenda without scheduling an AI brief even when the workspace has indexed context" do
+    user = User.create!(email: "home-agenda@example.com", password: "password123", openai_api_key: "sk-test")
+    workspace = Workspace.create!(name: "Home agenda", slug: "home-agenda")
     Membership.create!(workspace: workspace, user: user, role: :owner)
-    create_indexed_page(
-      workspace: workspace,
-      user: user,
-      title: "Daily context",
-      text: "The workspace contains actionable indexed context for a daily brief."
-    )
-
+    create_indexed_page(workspace: workspace, user: user, title: "Planning", text: "The workspace has indexed activity.")
     sign_in user
 
-    travel_to(Time.utc(2026, 3, 21, 7, 30, 0)) do
-      expect do
-        get workspace_path(workspace.slug)
-      end.to have_enqueued_job(Search::GenerateKnowledgeSuggestionJob)
-        .with(user.id, workspace.id, KnowledgeSuggestion::KIND_DAILY_SUMMARY)
-        .on_queue("default")
-    end
-
+    expect { get workspace_path(workspace.slug) }.not_to have_enqueued_job(Search::GenerateKnowledgeSuggestionJob)
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Preparing daily workspace brief")
-    expect(response.body).to include("The page is ready.")
-    expect(response.body).to include("Next brief")
-  end
-
-  it "shows the latest available brief while a new daily brief is pending" do
-    user = User.create!(email: "home-knowledge-latest-brief@example.com", password: "password123", openai_api_key: "sk-test")
-    workspace = Workspace.create!(name: "Knowledge latest brief", slug: "knowledge-latest-brief")
-    Membership.create!(workspace: workspace, user: user, role: :owner)
-    Database.create!(workspace: workspace, name: "Tasks")
-    create_indexed_page(
-      workspace: workspace,
-      user: user,
-      title: "Fresh context",
-      text: "Fresh indexed context exists so a new daily brief can be queued."
-    )
-    KnowledgeSuggestion.create!(
-      workspace: workspace,
-      user: user,
-      kind: KnowledgeSuggestion::KIND_DAILY_SUMMARY,
-      status: KnowledgeSuggestion::STATUS_ACTIVE,
-      title: "Yesterday workspace brief",
-      summary: "Yesterday still has the most useful summary available. [1]",
-      insights_json: [ "Carry forward the unfinished approvals. [1]" ],
-      sources_json: [ { "index" => 1, "title" => "Yesterday note", "url" => "/w/#{workspace.slug}/pages/yesterday" } ],
-      generated_for_date: Date.current - 1.day,
-      generated_at: 1.day.ago
-    )
-
-    sign_in user
-
-    travel_to(Time.utc(2026, 3, 21, 7, 30, 0)) do
-      expect do
-        get workspace_path(workspace.slug)
-      end.to have_enqueued_job(Search::GenerateKnowledgeSuggestionJob)
-        .with(user.id, workspace.id, KnowledgeSuggestion::KIND_DAILY_SUMMARY)
-        .on_queue("default")
-    end
-
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Latest available brief")
-    expect(response.body).to include("Yesterday workspace brief")
-    expect(response.body).to include("Yesterday still has the most useful summary available. [1]")
-    expect(response.body).to include("Preparing daily workspace brief")
-    expect(response.body).to include("Next brief")
-  end
-
-  it "renders an empty workspace home when AI suggestion enqueue fails" do
-    user = User.create!(email: "home-knowledge-enqueue-failure@example.com", password: "password123", openai_api_key: "sk-test")
-    workspace = Workspace.create!(name: "Empty workspace", slug: "empty-workspace")
-    Membership.create!(workspace: workspace, user: user, role: :owner)
-    create_indexed_page(
-      workspace: workspace,
-      user: user,
-      title: "Failure context",
-      text: "This workspace has indexed context so the enqueue path is exercised."
-    )
-
-    sign_in user
-    allow(Search::GenerateKnowledgeSuggestionJob).to receive(:perform_later).and_raise(ActiveJob::EnqueueError, "queue offline")
-
-    travel_to(Time.utc(2026, 3, 21, 7, 30, 0)) do
-      get workspace_path(workspace.slug)
-    end
-
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Failure context")
-    expect(response.body).to include("No grids yet.")
-    expect(response.body).not_to include("Preparing daily workspace brief")
-
-    failure_log = AiUsageLog.order(:created_at).last
-    expect(failure_log).to be_present
-    expect(failure_log.user).to eq(user)
-    expect(failure_log.workspace).to eq(workspace)
-    expect(failure_log.operation).to eq(AiUsageLog::OP_KNOWLEDGE_SUGGESTION_FAILURE)
-    expect(failure_log.model).to eq("background_job")
-    expect(failure_log.metadata).to include(
-      "kind" => KnowledgeSuggestion::KIND_DAILY_SUMMARY,
-      "stage" => "enqueue",
-      "error_class" => "ActiveJob::EnqueueError"
-    )
+    expect(response.body).to include("No events on your calendars today.", "No task lists on Home yet.")
   end
 
   it "does not queue or render proactive suggestions across page switches" do

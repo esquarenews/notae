@@ -36,57 +36,7 @@
   </div>
 
   <div class="notae-workspace-home-body">
-    <section class="notae-auth-card notae-home-card"<%= %( id="knowledge-suggestion-#{@display_daily_knowledge_suggestion.id}") if @display_daily_knowledge_suggestion.present? %>>
-      <div class="notae-home-card-head">
-        <div class="notae-workspace-home-section-copy">
-          <h2>Daily workspace brief</h2>
-          <% if @display_daily_knowledge_suggestion.present? %>
-            <% brief_generated_date = @display_daily_knowledge_suggestion.generated_for_date || @display_daily_knowledge_suggestion.generated_at&.to_date %>
-            <% if @show_latest_daily_knowledge_suggestion %>
-              <p class="notae-page-subtle">
-                Showing the latest available brief from
-                <%= brief_generated_date.present? ? l(brief_generated_date, format: :long) : time_ago_in_words(@display_daily_knowledge_suggestion.generated_at) + " ago" %>.
-              </p>
-            <% else %>
-              <p class="notae-page-subtle">Updated <%= time_ago_in_words(@display_daily_knowledge_suggestion.generated_at) %> ago.</p>
-            <% end %>
-          <% else %>
-            <p class="notae-page-subtle">Your next daily brief window is <%= @next_daily_brief_at.strftime("%a %-I:%M %p") %>.</p>
-          <% end %>
-        </div>
-        <div class="notae-workspace-home-meta">
-          <span class="notae-workspace-home-meta-pill">
-            Next brief
-            <strong><%= @next_daily_brief_at.strftime("%a %-I:%M %p") %></strong>
-          </span>
-          <% if @display_daily_knowledge_suggestion.present? %>
-            <span class="notae-workspace-home-meta-pill">
-              Last brief
-              <strong><%= (@display_daily_knowledge_suggestion.generated_for_date || @display_daily_knowledge_suggestion.generated_at&.to_date)&.strftime("%b %-d") || "Today" %></strong>
-            </span>
-          <% end %>
-        </div>
-      </div>
-      <% if @daily_knowledge_suggestion_pending %>
-        <%= render "shared/knowledge_suggestion_pending_card",
-                   kind: KnowledgeSuggestion::KIND_DAILY_SUMMARY,
-                   compact: @display_daily_knowledge_suggestion.present? %>
-      <% end %>
-      <% if @display_daily_knowledge_suggestion.present? %>
-        <% if @show_latest_daily_knowledge_suggestion %>
-          <span class="notae-workspace-home-badge">Latest available brief</span>
-        <% end %>
-        <%= render "shared/knowledge_suggestion_card",
-                   suggestion: @display_daily_knowledge_suggestion,
-                   workspace: @workspace,
-                   task_databases: @knowledge_task_databases %>
-      <% elsif !@daily_knowledge_suggestion_pending %>
-        <div class="notae-workspace-home-empty-state">
-          <p class="notae-workspace-home-empty-title">No daily brief yet.</p>
-          <p class="notae-page-subtle">Your first workspace brief appears once Notae has enough indexed activity to summarise.</p>
-        </div>
-      <% end %>
-    </section>
+    <%= render "today" %>
 
     <section class="notae-auth-card notae-home-card">
       <div class="notae-home-card-head">

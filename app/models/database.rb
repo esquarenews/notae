@@ -8,6 +8,16 @@ class Database < ApplicationRecord
   ROWS_PER_PAGE_OPTIONS = [ 25, 50, 100 ].freeze
   DEFAULT_ROWS_PER_PAGE = 25
 
+  TASK_TEMPLATE_PROPERTIES = [
+    [ "Status", "select" ],
+    [ "Date created", "date" ],
+    [ "Due date", "date" ],
+    [ "Notes", "text" ]
+  ].freeze
+  TASK_TEMPLATE_PROPERTY_TYPES = TASK_TEMPLATE_PROPERTIES.each_with_object({}) do |(name, property_type), index|
+    index[name.downcase] = property_type
+  end.freeze
+
   attribute :permission_mode, :integer, default: 0
   enum :permission_mode, { shared_to_workspace: 0, private_database: 1, specific_users: 2 }, default: :shared_to_workspace
 
@@ -67,6 +77,15 @@ class Database < ApplicationRecord
   before_validation :normalize_icon
   before_validation :normalize_name_column_text_color!, if: -> { self.class.has_column?(:name_column_text_color) }
   before_validation :normalize_name_column_background_color!, if: -> { self.class.has_column?(:name_column_background_color) }
+
+  def task_list?(properties: db_properties)
+    return false if database_template_id.present?
+    return applied_template_name == "Tasks" if applied_template_name.present?
+
+    # Grids created before template names were recorded are identified by their fields.
+    types = properties.to_h { |property| [ property.name.strip.downcase, property.property_type ] }
+    TASK_TEMPLATE_PROPERTY_TYPES.all? { |name, type| types[name] == type }
+  end
 
   def cover?
     cover_image.attached? || cover_preset_key.present? || cover_remote_url.present?

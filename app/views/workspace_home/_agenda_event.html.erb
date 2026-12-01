@@ -1,0 +1,19 @@
+<li>
+  <span class="notae-home-agenda-time">
+    <% if event.all_day? %>
+      All day
+    <% else %>
+      <% [event.starts_at_utc, event.ends_at_utc].each_with_index do |instant, index| %>
+        <% local = instant.in_time_zone %>
+        <%= "–" if index.positive? %><time datetime="<%= local.iso8601 %>"><%= local.strftime(local.to_date == @today ? "%H:%M" : "%-d %b %H:%M") %></time>
+      <% end %>
+    <% end %>
+  </span>
+  <div>
+    <strong><%= event.title %></strong>
+    <span class="notae-home-agenda-source">
+      <span aria-hidden="true" style="background-color: <%= event.kalendarium_calendar.color_hex %>"></span>
+      <%= event.kalendarium_calendar.name %>
+    </span>
+  </div>
+</li>
