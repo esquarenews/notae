@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>">
   <head>
     <title><%= content_for(:title) || "Notae" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -69,7 +69,8 @@
            style="<%= "--notae-workspace-color: #{current_workspace_color};" if current_workspace_color.present? && !embedded_shell %>"
            data-controller="<%= embedded_shell ? "shell" : "shell global-shortcuts" %>">
         <% unless embedded_shell %>
-          <button type="button" class="notae-mobile-overlay" data-action="click->shell#close" aria-label="Close sidebar"></button>
+          <a href="#workspace-content" class="notae-skip-link" data-turbo="false">Skip to workspace content</a>
+          <button type="button" tabindex="-1" class="notae-mobile-overlay" data-action="click->shell#close" aria-label="Close sidebar"></button>
           <% if layout_reuse_workspace_shell %>
             <%= render "shared/app_sidebar_shell_placeholder", workspace_slug: layout_workspace_slug %>
             <%= render "shared/app_workspace_dialog_shell_placeholder", workspace_slug: layout_workspace_slug %>
@@ -82,7 +83,7 @@
           <% unless embedded_shell %>
             <header class="notae-topbar">
               <div class="notae-topbar-leading">
-                <button type="button" class="notae-mobile-toggle" data-action="shell#toggle" aria-label="Toggle sidebar">☰</button>
+                <button type="button" class="notae-mobile-toggle" data-action="shell#toggle" aria-label="Workspace navigation" aria-expanded="false">☰</button>
                 <div class="notae-topbar-title">
                   <span class="notae-topbar-page-icon"><%= content_for?(:topbar_page_icon) ? yield(:topbar_page_icon) : "📄" %></span>
                   <span><%= content_for(:title) || "New page" %></span>
@@ -99,7 +100,7 @@
             </header>
           <% end %>
 
-          <main class="notae-content notae-content-scroll <%= content_for?(:content_class) ? yield(:content_class) : "" %>">
+          <main id="workspace-content" tabindex="-1" class="notae-content notae-content-scroll <%= content_for?(:content_class) ? yield(:content_class) : "" %>">
             <% unless content_for?(:suppress_layout_flash) %>
               <%= render "shared/flash_messages" %>
             <% end %>

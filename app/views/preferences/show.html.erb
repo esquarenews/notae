@@ -154,11 +154,12 @@
       <div class="notae-pref-row notae-pref-row--stacked">
         <div class="notae-pref-copy">
           <p class="notae-pref-label">Install or open the Notae app</p>
-          <p class="notae-pref-description">Browsers do not reliably jump straight into an installed PWA. The practical path is to trigger the install flow here, then open Notae from your app icon after install.</p>
+          <p class="notae-pref-description">Install Notae for quick access from your device. Once installed, open it from its app icon.</p>
         </div>
         <div class="notae-pref-control-form">
           <button type="button" class="notae-chip-button" data-action="pwa#openInstallExperience">Install Notae app</button>
         </div>
+        <%= render "shared/app_install_options" %>
       </div>
 
       <div class="notae-pref-row">

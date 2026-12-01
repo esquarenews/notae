@@ -18,15 +18,23 @@ export default class extends Controller {
     this.resizeInput()
     requestAnimationFrame(() => this.resizeInput())
     this.pageHideHandler = () => this.flushSave({ keepalive: true })
-    this.windowResizeHandler = () => this.resizeInput()
+    // Opening a workspace rail can change the title width without resizing the window.
+    this.widthObserver = new ResizeObserver(([entry]) => {
+      if (this.formWidth === entry.contentRect.width) return
+      this.formWidth = entry.contentRect.width
+      this.resizeInput()
+    })
+    this.widthObserver.observe(this.element)
+    document.fonts.ready.then(() => {
+      if (this.element.isConnected && this.hasInputTarget) this.resizeInput()
+    })
     window.addEventListener("pagehide", this.pageHideHandler)
-    window.addEventListener("resize", this.windowResizeHandler)
   }
 
   disconnect() {
     clearTimeout(this.saveTimeout)
     window.removeEventListener("pagehide", this.pageHideHandler)
-    window.removeEventListener("resize", this.windowResizeHandler)
+    this.widthObserver.disconnect()
   }
 
   queueSave() {

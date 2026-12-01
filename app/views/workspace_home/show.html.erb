@@ -21,7 +21,7 @@
                       method: :get,
                       class: "notae-workspace-home-search",
                       data: { controller: "search-feedback", action: "submit->search-feedback#start" } do |form| %>
-          <%= form.text_field :q, placeholder: "Search Notarum, blocks, and rows", class: "notae-auth-input" %>
+          <%= form.search_field :q, aria: { label: "Search workspace content" }, placeholder: "Search Notarum, blocks, and rows", class: "notae-auth-input" %>
           <%= form.submit "Search", class: "notae-chip-button", data: { search_feedback_target: "submit" } %>
           <span class="notae-search-feedback-status" role="status" aria-live="polite" hidden data-search-feedback-target="status">
             <span class="notae-search-feedback-spinner" aria-hidden="true"></span>
@@ -268,5 +268,6 @@
       </ul>
     </section>
   <% end %>
+    <%= render "shared/app_install_options" %>
   </div>
 </section>

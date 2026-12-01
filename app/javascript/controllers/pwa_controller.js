@@ -123,11 +123,16 @@ export default class extends Controller {
       return
     }
 
-    const prompt = this.hasIosPromptTarget ? this.iosPromptTarget : (this.hasInstallPromptTarget ? this.installPromptTarget : null)
+    if (this.standaloneMode() || !this.iosDevice()) {
+      this.showNetworkToast(this.standaloneMode() ? "Notae is already running as an app." : "Look for Install app in your browser menu if your browser supports it.")
+      return
+    }
+
+    const prompt = this.hasIosPromptTarget ? this.iosPromptTarget : null
     if (!prompt) return
 
     prompt.hidden = false
-    prompt.scrollIntoView({ behavior: "smooth", block: "center" })
+    prompt.scrollIntoView({ block: "nearest" })
   }
 
   enablePush(event) {

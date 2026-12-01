@@ -22,12 +22,12 @@
                    html: { class: "notae-auth-form", data: { turbo: false } }) do |form| %>
         <div class="notae-auth-field">
           <%= form.label :email %>
-          <%= form.email_field :email, autofocus: true, autocomplete: "email", class: "notae-auth-input" %>
+          <%= form.email_field :email, required: true, autocomplete: "username", class: "notae-auth-input" %>
         </div>
 
         <div class="notae-auth-field">
           <%= form.label :password %>
-          <%= form.password_field :password, autocomplete: "current-password", class: "notae-auth-input" %>
+          <%= form.password_field :password, required: true, autocomplete: "current-password", class: "notae-auth-input" %>
         </div>
 
         <% if devise_mapping.rememberable? %>
