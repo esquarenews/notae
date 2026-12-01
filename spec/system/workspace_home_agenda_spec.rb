@@ -16,6 +16,30 @@ RSpec.describe "Choosing Home task lists", type: :system do
 
   after { Warden.test_reset! }
 
+  it "keeps mobile Home accessible when the desktop assistant finishes loading after a resize" do
+    panel_path = workspace_ai_assistant_panel_path(workspace_slug: workspace.slug)
+    page.driver.browser.execute_cdp("Page.addScriptToEvaluateOnNewDocument", source: <<~JS)
+      const originalFetch = window.fetch
+      window.fetch = async function(request, ...args) {
+        const url = new URL(request.url || request, location.href)
+        if (url.pathname === #{panel_path.to_json}) {
+          await new Promise(resolve => { window.releaseAssistantRequest = resolve })
+        }
+        return originalFetch.call(this, request, ...args)
+      }
+    JS
+
+    visit workspace_path(workspace.slug, show_home: 1)
+    expect(page).to have_css("turbo-frame[src*='#{panel_path}']")
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
+    expect(page).to have_css(".notae-shell.is-mobile-viewport")
+    page.execute_script("window.releaseAssistantRequest()")
+    expect(page).to have_css(".notae-shell.is-ai-compact-viewport")
+    expect(page).to have_no_css(".notae-shell.is-ai-rail-overlay-open")
+    find('button[aria-label="Open AI assistant"]').click
+    expect(page).to have_css(".notae-shell.is-ai-rail-overlay-open")
+  end
+
   it "pins a Tasks grid with the keyboard, opens it from Home on mobile, and removes it again" do
     list = workspace.databases.create!(name: "December production", applied_template_name: "Tasks")
     calendar = workspace.kalendarium_calendars.create!(name: "Editorial", created_by: user, time_zone: user.time_zone)
