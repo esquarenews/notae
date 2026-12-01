@@ -4,6 +4,9 @@ export default class extends Controller {
   static targets = ["createMenu", "actionsMenu", "optionsMenu", "workspaceDialog", "workspaceNameInput", "workspaceSlugInput"]
 
   connect() {
+    this.sidebar = this.element.querySelector(".notae-sidebar")
+    this.sidebarToggle = this.element.querySelector(".notae-mobile-toggle")
+    if (this.sidebar?.id) this.sidebarToggle?.setAttribute("aria-controls", this.sidebar.id)
     this.sidebarViewportQuery = window.matchMedia("(max-width: 960px)")
     this.visualViewport = window.visualViewport || null
     this.onSidebarViewportChange = () => this.handleSidebarViewportChange()
@@ -65,9 +68,12 @@ export default class extends Controller {
   open() {
     this.element.classList.add("sidebar-open")
     document.body.classList.add("notae-sidebar-open")
+    this.sidebarToggle?.setAttribute("aria-expanded", "true")
+    this.sidebar?.querySelector(".notae-sidebar-close")?.focus()
   }
 
   close() {
+    const wasOpen = this.element.classList.contains("sidebar-open")
     this.element.classList.remove("sidebar-open")
     this.unlockBody()
     this.closeCreateMenu()
@@ -75,6 +81,8 @@ export default class extends Controller {
     this.closeActionsMenu()
     this.closeOptionsMenu()
     this.closeCommentsMenu()
+    this.sidebarToggle?.setAttribute("aria-expanded", "false")
+    if (wasOpen && this.mobileSidebarViewport()) this.sidebarToggle?.focus()
   }
 
   unlockBody() {
@@ -128,6 +136,7 @@ export default class extends Controller {
 
     this.element.classList.remove("sidebar-open")
     this.unlockBody()
+    this.sidebarToggle?.setAttribute("aria-expanded", "false")
     this.restoreSidebarCollapsedState()
   }
 

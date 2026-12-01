@@ -12399,7 +12399,9 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
   color: var(--notae-heading-ink);
   resize: none;
   overflow: hidden;
-  white-space: nowrap;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: inherit;
 }
 
 .notae-page-title-input::placeholder {
@@ -15517,10 +15519,10 @@ body.notae-theme-system .notae-favorite-toggle.is-favorited {
   color: #78716c;
 }
 
-.notae-library-advanced-filter {
-  margin: 0;
-  font-size: 0.76rem;
-  color: #78716c;
+.notae-library-field-label {
+  color: var(--notae-text);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 .notae-library-table-wrap {
@@ -21881,7 +21883,9 @@ body.notae-theme-system .notae-account-delete-button {
 }
 
 .notae-pwa-install-card {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 6.4rem);
+  position: static;
+  transform: none;
+  width: auto;
   display: grid;
   gap: 0.72rem;
   padding: 0.88rem 0.95rem;
@@ -21948,7 +21952,8 @@ body.notae-pwa-is-offline form:not([method='get']) button:not([type]),
     bottom: var(--notae-mobile-bottom-nav-offset);
     z-index: var(--notae-layer-mobile-tabbar);
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 0.34rem;
     padding: 0.36rem;
     border: 1px solid var(--notae-border-muted);
@@ -22123,10 +22128,6 @@ body.notae-pwa-is-offline form:not([method='get']) button:not([type]),
     bottom: var(--notae-mobile-floating-bottom);
     width: var(--notae-ai-mobile-floating-size);
     height: var(--notae-ai-mobile-floating-size);
-  }
-
-  .notae-pwa-install-card {
-    bottom: var(--notae-mobile-bottom-clearance);
   }
 
   .notae-pwa-push-card {
@@ -22795,7 +22796,7 @@ body.notae-pwa-is-standalone .notae-pwa-install-card-ios {
 .notae-db-split-layout:has(.notae-db-inline-details[open]),
 .notae-db-split-layout:has(.notae-db-row-more-menu[open]),
 .notae-library-toolbar-actions:has(.notae-library-popover[open]),
-.notae-kalendarium-head:has(details[open]),
+.notae-kalendarium-head:has(details[open]:not(.notae-calendar-options)),
 .notae-settings-content:has(.notae-people-add-menu[open]),
 .notae-sidebar-header-actions:has(.notae-create-menu:not(.is-hidden)) {
   position: relative;
@@ -24225,5 +24226,171 @@ main.notae-content.notae-admin-content {
   .notae-analytics-filter-submit {
     width: 100%;
     min-height: 2.75rem;
+  }
+}
+
+/* Keep keyboard navigation visible across the workspace shell. */
+.notae-skip-link {
+  position: fixed;
+  inset: 0.5rem auto auto 0.5rem;
+  z-index: var(--notae-layer-modal);
+  transform: translateY(calc(-100% - 1rem));
+  padding: 0.65rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--notae-panel-elevated);
+  color: var(--notae-text-strong);
+}
+
+.notae-skip-link:focus {
+  transform: none;
+}
+
+.notae-shell.is-mobile-viewport:not(.sidebar-open) .notae-sidebar {
+  visibility: hidden;
+}
+
+.notae-skip-link:focus-visible,
+.notae-page-title-input:focus-visible,
+.notae-auth-page :is(input, a):focus-visible,
+.notae-library-shell :is(summary, a, input, select):focus-visible,
+.notae-mobile-tabbar-link:focus-visible,
+.notae-mobile-toggle:focus-visible {
+  outline: 2px solid var(--notae-text-strong);
+  outline-offset: 2px;
+}
+
+.notae-auth-page .notae-auth-card h2 {
+  font-size: 1.3rem;
+}
+
+.notae-auth-page :is(.notae-auth-field label, .notae-auth-remember, .notae-auth-links a) {
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.notae-auth-page :is(.notae-auth-input, .notae-auth-submit),
+.notae-utility-search-form .notae-utility-input,
+.notae-library-search-input {
+  font-size: 1rem;
+  min-height: 2.75rem;
+}
+
+.notae-auth-page .notae-auth-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.notae-auth-page .notae-auth-remember {
+  min-height: 2.75rem;
+  width: fit-content;
+}
+
+.notae-library-popover-panel {
+  color: var(--notae-text);
+  background: var(--notae-panel-elevated);
+  border-color: var(--notae-border);
+}
+
+.notae-calendar-jump {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .notae-library-header {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .notae-library-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notae-library-tab,
+  .notae-library-view-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    box-sizing: border-box;
+  }
+
+  .notae-library-toolbar-actions .notae-library-popover[open] {
+    flex-basis: 100%;
+  }
+
+  .notae-library-toolbar-actions .notae-library-popover-panel {
+    position: static;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    margin-top: 0.5rem;
+    box-sizing: border-box;
+  }
+
+  .notae-calendar-jump {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--notae-text-strong);
+  }
+
+  #calendar-schedule {
+    scroll-margin-top: var(--notae-topbar-content-clearance);
+  }
+}
+
+.notae-calendar-options > summary {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .notae-kalendarium-head-top:has(.notae-calendar-jump) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .notae-kalendarium-head-top .notae-kalendarium-nav-buttons {
+    grid-column: 1 / -1;
+  }
+
+  .notae-calendar-options > summary {
+    display: list-item;
+    width: fit-content;
+    align-content: center;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+
+  .notae-calendar-options[open] > summary {
+    margin-bottom: 0.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .notae-meetings-page,
+  .notae-meetings-sections,
+  .notae-meetings-card,
+  .notae-meetings-form,
+  .notae-meetings-live-controls,
+  .notae-meetings-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .notae-meetings-form input,
+  .notae-meetings-form textarea,
+  .notae-meetings-form select {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .notae-kalendarium-head-top:has(.notae-calendar-jump) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

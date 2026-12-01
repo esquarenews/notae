@@ -24,7 +24,7 @@
     <% end %>
   </header>
 
-  <nav class="notae-library-tabs">
+  <nav class="notae-library-tabs" aria-label="Document collections">
     <% {
       "all_documents" => "All documents",
       "recents" => "Recents",
@@ -35,6 +35,7 @@
       <% tab_params = tab_query.merge(tab: tab_value) %>
       <%= link_to label,
                   workspace_library_path(tab_params.merge(workspace_slug: @workspace.slug)),
+                  aria: { current: ("page" if @tab == tab_value) },
                   class: [ "notae-library-tab", ("active" if @tab == tab_value) ].compact.join(" ") %>
     <% end %>
   </nav>
@@ -48,7 +49,7 @@
 
 	    <div class="notae-library-search-wrap">
       <span class="notae-library-search-icon" aria-hidden="true">⌕</span>
-      <%= text_field_tag :q, @search_query, placeholder: "Type to search...", class: "notae-library-search-input" %>
+      <%= search_field_tag :q, @search_query, aria: { label: "Search the library" }, placeholder: "Search documents", class: "notae-library-search-input" %>
     </div>
     <span class="notae-search-feedback-status" role="status" aria-live="polite" hidden data-search-feedback-target="status">
       <span class="notae-search-feedback-spinner" aria-hidden="true"></span>
@@ -68,6 +69,7 @@
 	        <% { "list" => "List", "thumbnails" => "Thumbnails" }.each do |view_mode, label| %>
 	          <%= link_to label,
 	                      workspace_library_path(view_query.merge(workspace_slug: @workspace.slug, view_mode: view_mode)),
+	                      aria: { current: ("true" if @view_mode == view_mode) },
 	                      class: [ "notae-library-view-button", ("active" if @view_mode == view_mode) ].compact.join(" ") %>
 	        <% end %>
 	      </nav>
@@ -76,6 +78,7 @@
 	        <summary class="notae-chip-button notae-library-action-button">Filters</summary>
         <div class="notae-library-popover-panel">
           <p class="notae-library-popover-title">Filter by</p>
+          <%= label_tag :source, "Document type", class: "notae-library-field-label" %>
           <%= select_tag :source,
                          options_for_select([
                            ["All sources", "all"],
@@ -84,6 +87,7 @@
                            ["Grids", "database"]
                          ], @source_filter),
                          class: "notae-options-input" %>
+          <%= label_tag :visibility, "Visibility", class: "notae-library-field-label" %>
           <%= select_tag :visibility,
                          options_for_select([
                            ["All visibility", "all"],
@@ -91,6 +95,7 @@
                            ["Private", "private"]
                          ], @visibility_filter),
                          class: "notae-options-input" %>
+          <%= label_tag :sort, "Sort order", class: "notae-library-field-label" %>
           <%= select_tag :sort,
                          options_for_select([
                            ["Last edited (newest first)", "last_edited_desc"],
@@ -101,15 +106,17 @@
                            ["Nota name (Z-A)", "page_name_desc"]
                          ], @sort),
                          class: "notae-options-input" %>
+          <%= label_tag :filter_property, "Filter by property", class: "notae-library-field-label" %>
           <%= select_tag :filter_property,
                          options_for_select([["Property filter", ""]] + @column_options.map { |key, label| [label, key] }, @property_filter),
                          class: "notae-options-input" %>
+          <%= label_tag :filter_value, "Property value", class: "notae-library-field-label" %>
           <%= text_field_tag :filter_value, @property_filter_value, placeholder: "Property value...", class: "notae-options-input" %>
           <label class="notae-options-checkbox">
             <%= check_box_tag :favorites_only, "1", @favorites_only %>
             <span>Favorites only</span>
           </label>
-          <p class="notae-library-advanced-filter">+ Add advanced filter</p>
+          <%= submit_tag "Apply filters", name: nil, class: "notae-chip-button notae-chip-button-primary" %>
         </div>
       </details>
 
@@ -118,13 +125,12 @@
 	          <summary class="notae-chip-button notae-library-action-button">Columns</summary>
 	          <div class="notae-library-popover-panel">
 	            <p class="notae-library-popover-title">Property visibility</p>
-	            <input type="search" class="notae-options-input" placeholder="Search for a property..." disabled>
 	            <%= hidden_field_tag "visible_columns[]", "page_name" %>
 	            <div class="notae-library-property-group">
 	              <p>Shown in table</p>
 	              <% shown_columns.each do |key, label| %>
 	                <label class="notae-options-checkbox">
-	                  <%= check_box_tag "visible_columns[]", key, true, disabled: key == "page_name" %>
+	                  <%= check_box_tag "visible_columns[]", key, true, id: "library_column_#{key}", disabled: key == "page_name" %>
 	                  <span><%= label %></span>
 	                </label>
 	              <% end %>
@@ -133,7 +139,7 @@
 	              <p>Hidden in table</p>
 	              <% hidden_columns.each do |key, label| %>
 	                <label class="notae-options-checkbox">
-	                  <%= check_box_tag "visible_columns[]", key, false %>
+	                  <%= check_box_tag "visible_columns[]", key, false, id: "library_column_#{key}" %>
 	                  <span><%= label %></span>
 	                </label>
 	              <% end %>

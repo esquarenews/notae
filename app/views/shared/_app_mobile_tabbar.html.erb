@@ -17,26 +17,24 @@
            label: "Calendar",
            path: kalendarium_path(workspace_slug: mobile_workspace_slug),
            icon: :kalendarium
+         },
+         {
+           label: "Library",
+           path: workspace_library_path(workspace_slug: mobile_workspace_slug),
+           icon: :library
          }
        ] %>
 
     <% mobile_nav_items.each do |item| %>
-      <% active_class = current_page?(item[:path]) ? " active" : "" %>
+      <% active = current_page?(item[:path]) %>
       <%= link_to item[:path],
-                  class: "notae-mobile-tabbar-link#{active_class}",
+                  class: ["notae-mobile-tabbar-link", ("active" if active)],
+                  aria: { current: ("page" if active) },
                   data: notae_shell_link_data do %>
         <%= notae_icon_svg(item[:icon], css_class: "notae-mobile-tabbar-icon") %>
         <span><%= item[:label] %></span>
       <% end %>
     <% end %>
 
-    <% library_path = workspace_library_path(workspace_slug: mobile_workspace_slug) %>
-    <% library_active_class = current_page?(library_path) ? " active" : "" %>
-    <%= link_to library_path,
-                class: "notae-mobile-tabbar-link#{library_active_class}",
-                data: notae_shell_link_data do %>
-      <%= notae_icon_svg(:library, css_class: "notae-mobile-tabbar-icon") %>
-      <span>Library</span>
-    <% end %>
   </nav>
 <% end %>

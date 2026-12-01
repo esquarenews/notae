@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["viewLink", "dateInput", "dateLabel", "dayLink", "weekTrack", "monthCell", "createAccordion", "createDialog", "createTitleInput", "createStartInput", "createEndInput", "createAllDayInput"]
+  static targets = ["options", "viewLink", "dateInput", "dateLabel", "dayLink", "weekTrack", "monthCell", "createAccordion", "createDialog", "createTitleInput", "createStartInput", "createEndInput", "createAllDayInput"]
   static values = {
     selectedDate: String,
     view: String,
@@ -10,9 +10,19 @@ export default class extends Controller {
   }
 
   connect() {
+    if (this.hasOptionsTarget) {
+      this.phoneLayout = window.matchMedia("(max-width: 640px)")
+      this.syncOptions = () => { this.optionsTarget.open = !this.phoneLayout.matches }
+      this.syncOptions()
+      this.phoneLayout.addEventListener("change", this.syncOptions)
+    }
     if (this.hasSelectedDateValue) {
       this.applySelectedDate(this.selectedDateValue)
     }
+  }
+
+  disconnect() {
+    this.phoneLayout?.removeEventListener("change", this.syncOptions)
   }
 
   selectDay(event) {

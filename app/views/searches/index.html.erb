@@ -12,7 +12,8 @@
                 method: :get,
                 class: "notae-workspace-home-search notae-utility-search-form",
                 data: { controller: "search-feedback", action: "submit->search-feedback#start" } do |form| %>
-    <%= form.text_field :q,
+    <%= form.search_field :q,
+                        aria: { label: "Search workspace content" },
                         value: @query,
                         placeholder: "Find Notarum, blocks, rows",
                         class: "notae-auth-input notae-utility-input" %>
@@ -57,7 +58,7 @@
           <% end %>
         </ul>
       <% else %>
-        <p class="notae-utility-empty">No results found.</p>
+        <p class="notae-utility-empty">No results found. Try a shorter title or another keyword.</p>
       <% end %>
     </section>
   <% end %>

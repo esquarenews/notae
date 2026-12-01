@@ -214,13 +214,14 @@
                       ),
                       class: ["notae-chip-button", ("is-active" if @view == view_option)].compact.join(" "),
                       title: accessible_label,
-                      aria: { label: accessible_label },
+                      aria: { label: accessible_label, current: ("page" if @view == view_option) },
                       data: { kalendarium_focus_target: "viewLink", view_option: view_option } %>
         <% end %>
       </div>
     <% else %>
       <div class="notae-kalendarium-head-top">
         <h1 class="notae-tool-page-title">Kalendārium</h1>
+        <a class="notae-calendar-jump" href="#calendar-schedule" data-turbo="false">Jump to schedule</a>
         <div class="notae-kalendarium-nav-buttons">
           <%= link_to "←",
                       kalendarium_path(
@@ -233,6 +234,7 @@
                           year_daily_events: year_daily_events_param
                         ).merge(project_scope_params)
                       ),
+                      aria: { label: "Previous calendar period" },
                       class: "notae-chip-button",
                       data: (@view == "month" ? { turbo_preload: true } : {}) %>
           <span class="notae-kalendarium-date-label" data-kalendarium-focus-target="dateLabel"><%= selected_date_label %></span>
@@ -247,6 +249,7 @@
                           year_daily_events: year_daily_events_param
                         ).merge(project_scope_params)
                       ),
+                      aria: { label: "Next calendar period" },
                       class: "notae-chip-button",
                       data: (@view == "month" ? { turbo_preload: true } : {}) %>
           <%= link_to "Today",
@@ -265,7 +268,7 @@
       </div>
 
       <div class="notae-kalendarium-head-row">
-        <div class="notae-kalendarium-view-switch">
+        <nav class="notae-kalendarium-view-switch" aria-label="Calendar view">
           <% KalendariumController::VIEW_OPTIONS.each do |view_option| %>
             <% view_label = view_option == "next_7_days" ? "Next 7 days" : view_option.titleize %>
             <%= link_to view_label,
@@ -278,12 +281,15 @@
                             year_daily_events: year_daily_events_param
                           ).merge(project_scope_params)
                         ),
+                        aria: { current: ("page" if @view == view_option) },
                         class: ["notae-chip-button", ("is-active" if @view == view_option)].compact.join(" "),
                         data: { kalendarium_focus_target: "viewLink", view_option: view_option } %>
           <% end %>
-        </div>
+        </nav>
 
-        <div class="notae-kalendarium-filter-controls">
+        <details class="notae-calendar-options" open data-kalendarium-focus-target="options">
+          <summary class="notae-chip-button">Calendar options</summary>
+          <div class="notae-kalendarium-filter-controls">
           <%= link_to wide_planning_view ? "Standard view" : "Wide view",
                       kalendarium_path(planning_toggle_params),
                       class: ["notae-chip-button", "notae-kalendarium-planning-toggle", ("is-active" if wide_planning_view)].compact.join(" "),
@@ -493,7 +499,8 @@
             </label>
           <% end %>
         <% end %>
-      </div>
+          </div>
+        </details>
       </div>
     <% end %>
   </header>
@@ -574,7 +581,7 @@
       </aside>
     <% end %>
 
-    <div class="notae-kalendarium-main notae-auth-card">
+    <div id="calendar-schedule" tabindex="-1" class="notae-kalendarium-main notae-auth-card">
       <% today_local = Time.current.in_time_zone(current_user.time_zone).to_date %>
       <% if @view == "day" %>
         <h2><%= @selected_date.strftime("%A, %-d %B %Y") %></h2>

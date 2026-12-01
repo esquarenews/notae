@@ -15,7 +15,7 @@
   <% sidebar_search_path = nav_workspace_slug ? workspace_search_path(workspace_slug: nav_workspace_slug) : new_workspace_path %>
   <% sidebar_settings_path = nav_workspace_slug ? workspace_preferences_path(workspace_slug: nav_workspace_slug) : new_workspace_path %>
   <% sidebar_trash_path = nav_workspace_slug ? workspace_trash_path(workspace_slug: nav_workspace_slug) : root_path %>
-  <div class="notae-sidebar-dock" aria-hidden="true">
+  <div class="notae-sidebar-dock">
     <button type="button"
             class="notae-sidebar-dock-toggle"
             data-action="click->shell#toggleSidebarCollapse"
@@ -186,7 +186,7 @@
   </div>
 
   <div class="notae-sidebar-scroll">
-    <nav class="notae-sidebar-nav">
+    <nav class="notae-sidebar-nav" aria-label="Workspace navigation">
       <%= link_to sidebar_home_path,
                   class: notae_sidebar_link_classes(sidebar_home_path),
                   data: notae_shell_link_data do %>
