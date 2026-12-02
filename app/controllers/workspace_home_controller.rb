@@ -1,4 +1,5 @@
 class WorkspaceHomeController < ApplicationController
+  include DatabaseTablePresentation
   include KalendariumVisibleEvents
   include RequestPerformanceInstrumentation
 
@@ -42,9 +43,7 @@ class WorkspaceHomeController < ApplicationController
     ordered_events = prioritize_calendar_day_events(events)
     @agenda_preview = ordered_events.first(AGENDA_PREVIEW_SIZE)
     @more_agenda_events = ordered_events.drop(AGENDA_PREVIEW_SIZE)
-    @home_task_lists = policy_scope(Database).for_workspace(@workspace).active.where(show_on_home: true)
-                         .includes(:db_properties).order(:name).select(&:task_list?)
-    @task_counts = DbRow.active.where(database_id: @home_task_lists.map(&:id)).group(:database_id).count
+    load_home_tasks
     @pending_agent_actions = resolve_pending_agent_actions
     @can_invite = policy(Invitation.new(workspace: @workspace)).create?
     @can_manage_memberships = @memberships.any? { |membership| policy(membership).update? }
@@ -56,6 +55,19 @@ class WorkspaceHomeController < ApplicationController
   end
 
   private
+
+  def load_home_tasks
+    @home_task_lists = policy_scope(Database).for_workspace(@workspace).active.where(show_on_home: true)
+                         .includes(:db_properties).order(:name).select(&:task_list?)
+    list_ids = @home_task_lists.map(&:id)
+    rows = DbRow.for_workspace(@workspace).active.where(database_id: list_ids).ordered
+    @tasks_by_list = rows.group_by(&:database_id)
+    @status_fields = @home_task_lists.to_h { |list| [ list.id, list.task_status_property ] }
+    properties = @status_fields.values.compact
+    @select_options_by_property = build_select_options_lookup(workspace_id: @workspace.id, properties:)
+    @status_by_row = DbCell.for_workspace(@workspace).where(db_row_id: rows.reorder(nil).select(:id), db_property_id: properties.map(&:id))
+                       .pluck(:db_row_id, :value_text).to_h.transform_values { |value| normalize_task_status_value(value) }
+  end
 
   def set_workspace
     @workspace = policy_scope(Workspace).find_by!(slug: params[:workspace_slug])

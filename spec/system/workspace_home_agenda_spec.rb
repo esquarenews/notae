@@ -73,4 +73,33 @@ RSpec.describe "Choosing Home task lists", type: :system do
     visit workspace_path(workspace.slug, show_home: 1)
     expect(page).to have_text("No task lists on Home yet.")
   end
+
+  it "saves individual statuses from desktop and mobile Home and shows the changes in the grid" do
+    list = workspace.databases.create!(name: "Weekly checklist", applied_template_name: "Tasks", show_on_home: true)
+    field = list.db_properties.create!(workspace:, name: "Status", property_type: "select")
+    tasks = 30.times.map { |i| list.db_rows.create!(workspace:, title: "Task #{i + 1}") }
+    first, last = tasks.first, tasks.last
+    home_path = workspace_path(workspace.slug, show_home: 1)
+    visit home_path
+    expect(page).to have_css(".notae-home-task", count: 30)
+    select "Hold", from: "status_db_row_#{last.id}"
+    select "Done", from: "status_db_row_#{first.id}"
+    find("button[aria-label='Save status for #{first.title}']").click
+    expect(page).to have_css("#home_task_db_row_#{first.id} [role=status]", text: "Saved")
+    expect(page).to have_select("status_db_row_#{last.id}", selected: "Hold")
+    expect(page).to have_current_path(home_path)
+
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
+    save = find("button[aria-label='Save status for #{last.title}']")
+    expect(save.evaluate_script("this.getBoundingClientRect().right")).to be <= 390
+    expect(save.evaluate_script("this.getBoundingClientRect().height")).to be >= 44
+    save.click
+    expect(page).to have_css("#home_task_db_row_#{last.id} [role=status]", text: "Saved")
+    refresh
+    expect(page).to have_select("status_db_row_#{first.id}", selected: "Done")
+    expect(page).to have_select("status_db_row_#{last.id}", selected: "Hold")
+    find(".notae-home-task-lists").click_link(list.name)
+    cell = first.db_cells.find_by!(db_property: field)
+    expect(page).to have_select("db_cell_#{cell.id}_value_text", selected: "done", visible: :all)
+  end
 end

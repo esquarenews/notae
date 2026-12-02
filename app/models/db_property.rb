@@ -52,6 +52,10 @@ class DbProperty < ApplicationRecord
     number? || progress?
   end
 
+  def task_status?
+    select? && name.to_s.strip.casecmp("status").zero?
+  end
+
   def select_options_list
     return [] unless self.class.column_names.include?("select_options_json")
 

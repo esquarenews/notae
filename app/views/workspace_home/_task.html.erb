@@ -1,0 +1,14 @@
+<% status = statuses[task.id].presence %>
+<li id="<%= dom_id(task, :home_task) %>" class="notae-home-task">
+  <span class="notae-home-task-title"><%= task.title %></span>
+  <% if editable %>
+    <%= form_with url: home_task_status_path(workspace_slug: @workspace.slug, database_id: list.id, row_id: task.id), method: :patch, class: "notae-home-task-form" do %>
+      <%= select_tag :status, options_for_select(options.map { |value| [value.capitalize, value] }, status),
+                     include_blank: "No status", id: dom_id(task, :status), aria: { label: "Status for #{task.title}" } %>
+      <%= button_tag "Save", type: "submit", class: "notae-chip-button notae-chip-button-subtle", aria: { label: "Save status for #{task.title}" } %>
+      <span role="status" class="notae-home-task-feedback"><%= "Saved" if local_assigns[:saved] %></span>
+    <% end %>
+  <% else %>
+    <span class="notae-home-task-status"><%= status&.capitalize || "No status" %></span>
+  <% end %>
+</li>

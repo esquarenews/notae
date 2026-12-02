@@ -31,14 +31,7 @@
     </div>
     <% if @home_task_lists.any? %>
       <ul class="notae-home-task-lists">
-        <% @home_task_lists.each do |list| %>
-          <li>
-            <%= link_to database_path(workspace_slug: @workspace.slug, id: list) do %>
-              <span><strong><%= list.name %></strong><small><%= pluralize(@task_counts.fetch(list.id, 0), "task") %></small></span>
-              <span aria-hidden="true">→</span>
-            <% end %>
-          </li>
-        <% end %>
+        <%= render partial: "task_list", collection: @home_task_lists, as: :list %>
       </ul>
     <% else %>
       <div class="notae-home-today-empty">

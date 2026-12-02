@@ -24544,3 +24544,66 @@ main.notae-content.notae-admin-content {
     color: HighlightText;
   }
 }
+
+.notae-home-tasks {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.notae-home-task {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.875rem;
+  padding-block: 0.55rem;
+  border-block-start: 1px solid var(--notae-border-muted);
+  scroll-margin-block: 5rem;
+}
+
+.notae-home-task-title {
+  flex: 1 1 9rem;
+  overflow-wrap: anywhere;
+}
+
+.notae-home-task-form {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-inline-size: 100%;
+  margin: 0;
+}
+
+.notae-home-task-form select {
+  min-inline-size: 0;
+  max-inline-size: 11rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--notae-border-muted);
+  border-radius: 0.375rem;
+  background: var(--notae-surface-raised);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.notae-home-task-feedback:empty {
+  display: none;
+}
+
+.notae-home-task-feedback,
+.notae-home-task-status {
+  color: var(--notae-text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.notae-home-task-form :is(select, button):focus-visible {
+  outline: 2px solid var(--notae-accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse), (max-width: 640px) {
+  .notae-home-task-form :is(select, button) {
+    min-block-size: 2.75rem;
+  }
+}

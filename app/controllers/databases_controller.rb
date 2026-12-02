@@ -1019,7 +1019,7 @@ class DatabasesController < ApplicationController
 
   def build_select_options_by_property
     properties = @visible_db_properties || @db_properties
-    build_select_options_lookup(database: @database, properties: properties)
+    build_select_options_lookup(workspace_id: @database.workspace_id, properties:)
   end
 
   def sort_value_for_row(row, property)

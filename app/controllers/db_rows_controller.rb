@@ -1045,7 +1045,7 @@ class DbRowsController < ApplicationController
   end
 
   def build_select_options_by_property_for_rows(properties:)
-    build_select_options_lookup(database: @database, properties: properties)
+    build_select_options_lookup(workspace_id: @database.workspace_id, properties:)
   end
 
   def table_row_locals(row:, autofocus_title: false, highlight_row_id: params[:highlight_row_id].presence)
