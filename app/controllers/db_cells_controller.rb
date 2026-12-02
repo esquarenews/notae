@@ -6,7 +6,7 @@ class DbCellsController < ApplicationController
   before_action :set_workspace
   before_action :set_database
   before_action :ensure_database_unlocked!
-  before_action :set_db_cell
+  before_action :set_db_cell, only: :update
   track_request_performance_for :update
 
   def update
@@ -43,7 +43,41 @@ class DbCellsController < ApplicationController
     end
   end
 
+  def update_home_status
+    raise ActiveRecord::RecordNotFound unless @database.show_on_home? && @database.task_list?
+
+    row = @database.db_rows.active.find(params[:row_id])
+    authorize row, :update?
+    property = @database.task_status_property
+    raise ActiveRecord::RecordNotFound unless property
+
+    status = normalize_task_status_value(params.fetch(:status))
+    options = build_select_options_lookup(workspace_id: @workspace.id, properties: [ property ]).fetch(property.id)
+    unless status.empty? || options.include?(status)
+      return redirect_to home_task_location, alert: "Choose a status from this grid.", status: :see_other
+    end
+
+    row.with_lock do
+      cell = row.db_cells.find_or_initialize_by(db_property: property)
+      cell.update!(value_text: status)
+      apply_task_status_row_style!(cell)
+    end
+    respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          helpers.dom_id(row, :home_task), method: :morph, partial: "workspace_home/task",
+          locals: { task: row, list: @database, statuses: { row.id => status }, options:, editable: true, saved: true }
+        )
+      end
+      format.html { redirect_to home_task_location, notice: "Task status saved.", status: :see_other }
+    end
+  end
+
   private
+
+  def home_task_location
+    workspace_path(workspace_slug: @workspace.slug, show_home: 1, anchor: "home_task_db_row_#{params[:row_id]}")
+  end
 
   def set_workspace
     @workspace = policy_scope(Workspace).find_by!(slug: params[:workspace_slug])
@@ -121,7 +155,11 @@ class DbCellsController < ApplicationController
   def ensure_database_unlocked!
     return unless @database.locked?
 
-    redirect_to cell_redirect_location, alert: "Grid is locked. Unlock to make changes."
+    if action_name == "update_home_status"
+      redirect_to home_task_location, alert: "Grid is locked. Unlock to make changes.", status: :see_other
+    else
+      redirect_to cell_redirect_location, alert: "Grid is locked. Unlock to make changes."
+    end
   end
 
   def database_flash_stream(type, message)
@@ -226,7 +264,7 @@ class DbCellsController < ApplicationController
   end
 
   def build_select_options_by_property_for_rows(properties:)
-    build_select_options_lookup(database: @database, properties: properties)
+    build_select_options_lookup(workspace_id: @database.workspace_id, properties:)
   end
 
   def table_row_locals(row:, autofocus_title: false, highlight_row_id: params[:highlight_row_id].presence)
@@ -293,8 +331,7 @@ class DbCellsController < ApplicationController
 
   def apply_task_status_row_style!(db_cell)
     property = db_cell.db_property
-    return unless property.select?
-    return unless property.name.to_s.strip.casecmp("status").zero?
+    return unless property.task_status?
 
     row = db_cell.db_row.reload
     status_value = normalize_task_status_value(db_cell.value_text)

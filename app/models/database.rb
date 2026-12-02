@@ -78,6 +78,10 @@ class Database < ApplicationRecord
   before_validation :normalize_name_column_text_color!, if: -> { self.class.has_column?(:name_column_text_color) }
   before_validation :normalize_name_column_background_color!, if: -> { self.class.has_column?(:name_column_background_color) }
 
+  def task_status_property
+    db_properties.detect(&:task_status?)
+  end
+
   def task_list?(properties: db_properties)
     return false if database_template_id.present?
     return applied_template_name == "Tasks" if applied_template_name.present?

@@ -49,6 +49,7 @@ Rails.application.routes.draw do
 
   scope "w/:workspace_slug" do
     get "/", to: "workspace_home#show", as: :workspace
+    patch "home/task-lists/:database_id/tasks/:row_id/status", to: "db_cells#update_home_status", as: :home_task_status
     get "meetings", to: "meetings#show", as: :workspace_meetings
     get "meetings/status", to: "meetings#status", as: :workspace_meetings_status
     resource :meeting_extension_token, path: "meetings/extension-token", only: %i[create destroy]

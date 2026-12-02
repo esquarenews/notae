@@ -1,0 +1,13 @@
+<% tasks = @tasks_by_list.fetch(list.id, []) %>
+<li>
+  <%= link_to database_path(workspace_slug: @workspace.slug, id: list) do %>
+    <span><strong><%= list.name %></strong><small><%= pluralize(tasks.size, "task") %></small></span>
+    <span aria-hidden="true">→</span>
+  <% end %>
+  <% if tasks.any? %>
+    <% field = @status_fields[list.id] %>
+    <ul class="notae-home-tasks" aria-label="<%= list.name %> tasks">
+      <%= render partial: "task", collection: tasks, locals: { list: list, statuses: @status_by_row, options: select_options_for(field), editable: field && !list.locked? && policy(list).update? } %>
+    </ul>
+  <% end %>
+</li>

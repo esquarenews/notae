@@ -35,13 +35,13 @@ module DatabaseTablePresentation
     @select_options_by_property[property.id] || []
   end
 
-  def build_select_options_lookup(database:, properties:)
+  def build_select_options_lookup(workspace_id:, properties:)
     select_properties = Array(properties).select(&:select?)
     return {} if select_properties.empty?
 
     values_by_property = Hash.new { |hash, key| hash[key] = [] }
     DbCell
-      .where(workspace_id: database.workspace_id)
+      .where(workspace_id: workspace_id)
       .where(db_property_id: select_properties.map(&:id))
       .where.not(value_text: [ nil, "" ])
       .distinct
@@ -203,7 +203,7 @@ module DatabaseTablePresentation
   end
 
   def task_status_property?(property)
-    property.present? && property.select? && property.name.to_s.strip.casecmp("status").zero?
+    property&.task_status?
   end
 
   def normalize_task_status_value(value)
