@@ -13,7 +13,7 @@ export default class extends Controller {
     this.prefillHandler = (event) => this.prefill(event.detail || {})
     window.addEventListener("notae:ai-prefill", this.prefillHandler)
 
-    if (this.shouldAutoload()) this.load(this.defaultLoadMode())
+    if (this.shouldAutoload()) this.load()
   }
 
   disconnect() {
@@ -35,10 +35,10 @@ export default class extends Controller {
     this.load("rail")
   }
 
-  load(mode = "rail") {
+  load(mode) {
     if (!this.hasSrcValue || this.srcValue.length === 0) return
 
-    window.notaeAiRailPendingOpen = mode
+    if (mode) window.notaeAiRailPendingOpen = mode
     if (this.loadedValue) return
 
     this.loadedValue = true
@@ -51,12 +51,6 @@ export default class extends Controller {
     if (this.compactViewport()) return false
 
     return !this.railCollapsedPreference()
-  }
-
-  defaultLoadMode() {
-    if (window.notaeAiRailPendingOpen === "overlay") return "overlay"
-
-    return "rail"
   }
 
   railCollapsedPreference() {

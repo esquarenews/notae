@@ -11,15 +11,6 @@ class DatabasesController < ApplicationController
 
   COVER_SHIFT_STEP = 10
   FILTER_OPERATORS = %w[eq neq before after].freeze
-  TASK_TEMPLATE_PROPERTIES = [
-    [ "Status", "select" ],
-    [ "Date created", "date" ],
-    [ "Due date", "date" ],
-    [ "Notes", "text" ]
-  ].freeze
-  TASK_TEMPLATE_PROPERTY_TYPES = TASK_TEMPLATE_PROPERTIES.each_with_object({}) do |(name, property_type), index|
-    index[name.downcase] = property_type
-  end.freeze
 
   def show
     authorize @database
@@ -39,7 +30,7 @@ class DatabasesController < ApplicationController
     @can_apply_tasks_template = tasks_template_convertible?(properties: @db_properties)
     @can_apply_timesheet_template = timesheet_template_convertible?(properties: @db_properties)
     @can_apply_stats_template = stats_template_convertible?(properties: @db_properties)
-    @tasks_template_ready = tasks_template_ready?(properties: @db_properties)
+    @task_list = @database.task_list?(properties: @db_properties)
     @timesheet_template_ready = Databases::TimesheetTemplateService.ready?(properties: @db_properties)
     @timesheet_template_active = Databases::TimesheetTemplateService.active?(@database)
     @stats_template_active = Databases::StatsTemplateService.stats_database?(@database)
@@ -730,7 +721,8 @@ class DatabasesController < ApplicationController
   end
 
   def database_update_params
-    permitted = params.fetch(:database, ActionController::Parameters.new).permit(:name, :description, :locked, :small_text, :font_style, :rows_per_page)
+    permitted = params.fetch(:database, ActionController::Parameters.new).permit(:name, :description, :locked, :small_text, :font_style, :rows_per_page, :show_on_home)
+    permitted.delete(:show_on_home) if permitted.key?(:show_on_home) && !@database.task_list?
     permitted.delete(:locked) unless policy(@database).permissions?
     permitted
   end
@@ -1653,7 +1645,7 @@ class DatabasesController < ApplicationController
   end
 
   def build_tasks_template!(table_view:)
-    task_properties = TASK_TEMPLATE_PROPERTIES.map do |name, property_type|
+    task_properties = Database::TASK_TEMPLATE_PROPERTIES.map do |name, property_type|
       find_or_create_task_template_property!(name:, property_type:)
     end
 
@@ -1777,7 +1769,7 @@ class DatabasesController < ApplicationController
     end
 
     grouped_properties.all? do |property_name, matching_properties|
-      expected_type = TASK_TEMPLATE_PROPERTY_TYPES[property_name]
+      expected_type = Database::TASK_TEMPLATE_PROPERTY_TYPES[property_name]
       expected_type.present? &&
         matching_properties.one? &&
         matching_properties.first.property_type == expected_type
@@ -1792,16 +1784,6 @@ class DatabasesController < ApplicationController
 
   def timesheet_template_convertible?(properties: nil)
     Databases::TimesheetTemplateService.convertible?(@database, properties:)
-  end
-
-  def tasks_template_ready?(properties: nil)
-    normalized_types = Array(properties || @database.db_properties.ordered.to_a).each_with_object({}) do |property, index|
-      index[normalize_task_template_property_name(property.name)] = property.property_type
-    end
-
-    TASK_TEMPLATE_PROPERTY_TYPES.all? do |property_name, property_type|
-      normalized_types[property_name] == property_type
-    end
   end
 
   def find_or_create_task_template_property!(name:, property_type:)
@@ -1874,7 +1856,7 @@ class DatabasesController < ApplicationController
       @database.applied_template_name.presence ||
       @database.database_template&.name.presence ||
       (@timesheet_template_ready ? "Time sheets" : nil) ||
-      (@tasks_template_ready ? "Tasks" : "Grid")
+      (@task_list ? "Tasks" : "Grid")
   end
 
   def timesheet_export_rows

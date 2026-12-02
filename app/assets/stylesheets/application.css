@@ -24389,3 +24389,130 @@ main.notae-content.notae-admin-content {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.notae-home-today {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.notae-home-today .notae-home-card,
+.notae-home-agenda-list li > div,
+.notae-home-task-lists a > span:first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.notae-home-agenda-list,
+.notae-home-task-lists {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.notae-home-agenda-list li,
+.notae-home-task-lists a {
+  display: grid;
+  align-items: baseline;
+  gap: 0.875rem;
+  padding-block: 0.8rem;
+  border-block-start: 1px solid var(--notae-border-muted);
+}
+
+.notae-home-agenda-list li {
+  grid-template-columns: minmax(4.1rem, 6rem) minmax(0, 1fr);
+}
+
+.notae-home-agenda-more summary {
+  width: fit-content;
+  padding-block: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notae-home-agenda-time,
+.notae-home-agenda-source,
+.notae-home-task-lists small {
+  color: var(--notae-text-muted);
+  font-size: 0.875rem;
+}
+
+.notae-home-agenda-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.notae-home-agenda-source,
+.notae-home-task-lists small {
+  display: block;
+  margin-block-start: 0.2rem;
+}
+
+.notae-home-agenda-source > span {
+  display: inline-block;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  margin-inline-end: 0.2rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.notae-home-task-lists a {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.notae-home-task-lists a:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+}
+
+.notae-home-today-empty {
+  padding-block: 0.9rem;
+  border-block-start: 1px solid var(--notae-border-muted);
+}
+
+.notae-home-list-switch {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--notae-heading-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.notae-home-list-switch:focus-visible,
+.notae-home-task-lists a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.notae-home-switch-track {
+  display: inline-flex;
+  align-items: center;
+  inline-size: 2.25rem;
+  block-size: 1.3rem;
+  padding-inline: 0.15rem;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+}
+
+.notae-home-switch-track::before {
+  content: "";
+  inline-size: 0.82rem;
+  block-size: 0.82rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.notae-home-list-switch[aria-checked="true"] .notae-home-switch-track {
+  justify-content: flex-end;
+  color: var(--notae-panel-elevated);
+  background: var(--notae-heading-ink);
+}
+
+@media (forced-colors: active) {
+  .notae-home-switch-track::before { background: ButtonText; }
+}

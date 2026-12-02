@@ -21,7 +21,7 @@ RSpec.describe "AiRailLoaderController JavaScript syntax" do
 
     expect(source).to include('const AI_RAIL_COLLAPSED_PREFERENCE_KEY = "notae-ai-rail-collapsed-v2"')
     expect(source).to include("const AI_RAIL_COMPACT_MAX_WIDTH = 1180")
-    expect(source).to include("if (this.shouldAutoload()) this.load(this.defaultLoadMode())")
+    expect(source).to include("if (this.shouldAutoload()) this.load()")
     expect(source).to include('window.addEventListener("notae:ai-prefill"')
     expect(source).to include("window.notaeAiRailPendingPrefill = detail")
     expect(source).to include('window.notaeAiRailPendingOpen = mode')

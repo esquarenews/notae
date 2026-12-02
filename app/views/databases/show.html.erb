@@ -599,6 +599,18 @@
   <% linked_page = @database.linked_page %>
   <div class="notae-db-row-summary">
     <p id="database_row_count" class="notae-db-meta"><%= render "databases/row_count_meta", row_count: @row_count %></p>
+    <% if @task_list && can_edit_database %>
+      <%= button_to database_path(view_params),
+                    method: :patch,
+                    params: { database: { show_on_home: !@database.show_on_home? } },
+                    role: "switch",
+                    aria: { checked: @database.show_on_home?.to_s },
+                    class: "notae-home-list-switch",
+                    form: { data: { preserve_database_scroll: true } } do %>
+        <span class="notae-home-switch-track" aria-hidden="true"></span>
+        Show on workspace Home
+      <% end %>
+    <% end %>
     <% if @rows_paginated %>
       <%= form_with url: database_path(view_params.except(:rows_page)),
                     method: :patch,

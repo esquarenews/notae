@@ -1,7 +1,8 @@
 class WorkspaceHomeController < ApplicationController
+  include KalendariumVisibleEvents
   include RequestPerformanceInstrumentation
 
-  DAILY_BRIEF_WINDOW_HOUR = 7
+  AGENDA_PREVIEW_SIZE = 5
 
   before_action :authenticate_user!
   before_action :set_workspace
@@ -9,7 +10,8 @@ class WorkspaceHomeController < ApplicationController
 
   def show
     authorize @workspace, :show?
-    redirect_to_last_visited_page and return if open_last_visited_page?
+    return if redirect_to_requested_brief
+    return if open_last_visited_page? && redirect_to_last_visited_page
 
     @time_greeting = greeting_for(Time.zone.now)
     @hero_banner_period = banner_period_for(Time.zone.now)
@@ -34,15 +36,15 @@ class WorkspaceHomeController < ApplicationController
                         .order(updated_at: :desc)
                         .limit(3)
                         .to_a
-    @daily_knowledge_suggestion = resolve_daily_knowledge_suggestion
-    @latest_daily_knowledge_suggestion = resolve_latest_daily_knowledge_suggestion
-    @display_daily_knowledge_suggestion = @daily_knowledge_suggestion || @latest_daily_knowledge_suggestion
-    @show_latest_daily_knowledge_suggestion = @display_daily_knowledge_suggestion.present? && @daily_knowledge_suggestion.blank?
-    @next_daily_brief_at = next_daily_brief_at
-    @target_knowledge_suggestion = resolve_target_knowledge_suggestion
-    @display_daily_knowledge_suggestion = @target_knowledge_suggestion if @target_knowledge_suggestion&.kind == KnowledgeSuggestion::KIND_DAILY_SUMMARY
-    @show_latest_daily_knowledge_suggestion = false if @target_knowledge_suggestion&.kind == KnowledgeSuggestion::KIND_DAILY_SUMMARY
-    @knowledge_task_databases = knowledge_task_databases_for_home
+    @today = Date.current
+    load_calendar_sources
+    events = visible_calendar_events(range_start: @today.beginning_of_day, range_end: @today.tomorrow.beginning_of_day)
+    ordered_events = prioritize_calendar_day_events(events)
+    @agenda_preview = ordered_events.first(AGENDA_PREVIEW_SIZE)
+    @more_agenda_events = ordered_events.drop(AGENDA_PREVIEW_SIZE)
+    @home_task_lists = policy_scope(Database).for_workspace(@workspace).active.where(show_on_home: true)
+                         .includes(:db_properties).order(:name).select(&:task_list?)
+    @task_counts = DbRow.active.where(database_id: @home_task_lists.map(&:id)).group(:database_id).count
     @pending_agent_actions = resolve_pending_agent_actions
     @can_invite = policy(Invitation.new(workspace: @workspace)).create?
     @can_manage_memberships = @memberships.any? { |membership| policy(membership).update? }
@@ -82,43 +84,6 @@ class WorkspaceHomeController < ApplicationController
     current_user.open_on_start_preference == "last_visited_page"
   end
 
-  def resolve_daily_knowledge_suggestion
-    return unless data_source_available?("knowledge_suggestions")
-
-    suggestion = policy_scope(KnowledgeSuggestion)
-                 .for_workspace(@workspace)
-                 .daily_summaries
-                 .active
-                 .find_by(generated_for_date: Date.current)
-    if suggestion.present?
-      clear_knowledge_suggestion_generation_pending!(@workspace, kind: KnowledgeSuggestion::KIND_DAILY_SUMMARY)
-      @daily_knowledge_suggestion_pending = false
-      return suggestion
-    end
-
-    return unless Openai::CredentialResolver.configured?(user: current_user)
-
-    existing_for_today = policy_scope(KnowledgeSuggestion)
-                         .for_workspace(@workspace)
-                         .daily_summaries
-                         .find_by(generated_for_date: Date.current)
-    return nil if existing_for_today.present?
-
-    @daily_knowledge_suggestion_pending = knowledge_suggestion_generation_pending?(
-      @workspace,
-      kind: KnowledgeSuggestion::KIND_DAILY_SUMMARY
-    )
-    return nil if @daily_knowledge_suggestion_pending
-    return nil unless knowledge_suggestion_generation_context_available?(
-      @workspace,
-      kind: KnowledgeSuggestion::KIND_DAILY_SUMMARY
-    )
-
-    @daily_knowledge_suggestion_pending =
-      queue_knowledge_suggestion_generation!(@workspace, kind: KnowledgeSuggestion::KIND_DAILY_SUMMARY)
-    nil
-  end
-
   def resolve_pending_agent_actions
     return [] unless data_source_available?("agent_actions")
 
@@ -132,28 +97,12 @@ class WorkspaceHomeController < ApplicationController
     end
   end
 
-  def resolve_latest_daily_knowledge_suggestion
-    return unless data_source_available?("knowledge_suggestions")
+  def redirect_to_requested_brief
+    return if params[:knowledge_suggestion_id].blank?
 
-    scope = policy_scope(KnowledgeSuggestion)
-            .for_workspace(@workspace)
-            .daily_summaries
-            .where.not(status: KnowledgeSuggestion::STATUS_DISMISSED)
-            .recent_first
-    return scope.first if @daily_knowledge_suggestion.blank?
-
-    scope.where.not(id: @daily_knowledge_suggestion.id).first
-  end
-
-  def resolve_target_knowledge_suggestion
-    suggestion_id = params[:knowledge_suggestion_id].to_s.strip
-    return nil if suggestion_id.blank?
-    return nil unless data_source_available?("knowledge_suggestions")
-
-    policy_scope(KnowledgeSuggestion)
-      .for_workspace(@workspace)
-      .where.not(status: KnowledgeSuggestion::STATUS_DISMISSED)
-      .find_by(id: suggestion_id)
+    brief = policy_scope(KnowledgeSuggestion).for_workspace(@workspace).daily_summaries
+              .where.not(status: KnowledgeSuggestion::STATUS_DISMISSED).find_by(id: params[:knowledge_suggestion_id])
+    redirect_to KnowledgeSuggestions::DestinationResolver.new(suggestion: brief).call if brief
   end
 
   def redirect_to_last_visited_page
@@ -166,23 +115,11 @@ class WorkspaceHomeController < ApplicationController
     redirect_to page_path(workspace_slug: @workspace.slug, id: last_page.id)
   end
 
-  def next_daily_brief_at(reference_time = Time.zone.now)
-    next_window = reference_time.beginning_of_day + DAILY_BRIEF_WINDOW_HOUR.hours
-    next_window += 1.day if reference_time >= next_window
-    next_window
-  end
-
   def resolve_unread_notifications_count
     return 0 unless user_signed_in?
 
     with_optional_schema_fallback(default: 0, feature: "unread notifications") do
       policy_scope(Notification).unread.count
     end
-  end
-
-  def knowledge_task_databases_for_home
-    return [] if @display_daily_knowledge_suggestion.blank?
-
-    knowledge_task_databases_for(@workspace)
   end
 end
