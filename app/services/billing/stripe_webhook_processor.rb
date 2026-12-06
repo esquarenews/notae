@@ -11,7 +11,8 @@ module Billing
     ].freeze
 
     def initialize(stripe_event:)
-      @stripe_event = stripe_event
+      # Signed requests use Stripe::Event objects, while unsigned fixtures use Hashes.
+      @stripe_event = stripe_event.to_hash.deep_stringify_keys
     end
 
     def call
@@ -40,7 +41,7 @@ module Billing
         event_name: event_name,
         provider_object_type: object_payload["object"].to_s.presence,
         provider_object_id: object_payload["id"].to_s.presence,
-        payload_json: stripe_event.as_json,
+        payload_json: stripe_event,
         status: StripeWebhookEvent::STATUS_RECEIVED
       )
     rescue ActiveRecord::RecordInvalid
