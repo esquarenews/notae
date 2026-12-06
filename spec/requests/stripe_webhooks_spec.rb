@@ -87,6 +87,27 @@ RSpec.describe "Stripe webhooks", type: :request do
     expect(event.payload_json.dig("data", "object", "parent", "subscription_details", "subscription")).to eq("sub_other_product")
   end
 
+  it "leaves unlinked workspace subscriptions unchanged for signed one-off invoices" do
+    allow(Billing::StripeGateway).to receive(:webhook_secret).and_return(webhook_secret)
+    workspace = Workspace.create!(name: "Unlinked Stripe", slug: "unlinked-stripe")
+    subscription = workspace.create_workspace_subscription!(
+      plan_key: WorkspaceSubscription::PLAN_STARTER,
+      status: WorkspaceSubscription::STATUS_INCOMPLETE,
+      billing_provider: WorkspaceSubscription::PROVIDER_STRIPE
+    )
+    payload = {
+      id: "evt_one_off_invoice",
+      type: "invoice.paid",
+      data: { object: { id: "in_one_off", object: "invoice", subscription: nil } }
+    }.to_json
+
+    expect do
+      post stripe_webhook_path, params: payload, headers: signed_headers(payload)
+    end.not_to change { subscription.reload.attributes }
+
+    expect(response).to have_http_status(:ok)
+  end
+
   it "rejects requests without a valid signature when a secret is configured" do
     allow(Billing::StripeGateway).to receive(:webhook_secret).and_return(webhook_secret)
 
