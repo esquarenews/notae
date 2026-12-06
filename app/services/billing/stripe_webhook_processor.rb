@@ -100,6 +100,8 @@ module Billing
       invoice = object_payload
       stripe_subscription_id = invoice["subscription"].to_s.presence ||
         invoice.dig("parent", "subscription_details", "subscription").to_s.presence
+      return ignore!(event) if stripe_subscription_id.blank?
+
       subscription = WorkspaceSubscription.find_by(provider_subscription_id: stripe_subscription_id)
       return ignore!(event) if subscription.blank?
 
