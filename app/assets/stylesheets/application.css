@@ -1391,6 +1391,15 @@ body.notae-theme-dark .notae-workspace-home-banner-svg {
   overflow: visible;
 }
 
+.notae-topbar-templates {
+  flex: 0 0 auto;
+}
+
+.notae-topbar-templates > .notae-db-inline-panel {
+  left: auto;
+  right: 0;
+}
+
 .notae-topbar-meta {
   font-size: 0.7rem;
   color: var(--notae-muted);
@@ -12610,12 +12619,6 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.notae-nota-canvas-templates {
-  display: table;
-  margin-inline-start: auto;
-  margin-block-end: 0.5rem;
-}
-
 .notae-doc-layout.has-checklist .notae-page-title-input {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -15153,7 +15156,7 @@ body.notae-sidebar-open {
 
 .notae-shell.is-mobile-viewport .notae-page-header-panel,
 .notae-shell.is-mobile-viewport .notae-cover-picker-panel:not(.is-embedded),
-.notae-shell.is-mobile-viewport .notae-db-inline-panel,
+.notae-shell.is-mobile-viewport .notae-db-inline-panel:not(.notae-topbar-templates > *),
 .notae-shell.is-mobile-viewport .notae-db-settings-panel {
   position: fixed;
   left: calc(env(safe-area-inset-left, 0px) + var(--notae-overlay-mobile-gutter));
@@ -22931,7 +22934,8 @@ body.notae-pwa-is-standalone .notae-pwa-install-card-ios {
 
 .notae-topbar:has(.notae-actions-menu[open]),
 .notae-topbar:has(.notae-options-menu[open]),
-.notae-topbar:has(.notae-comments-menu[open]) {
+.notae-topbar:has(.notae-comments-menu[open]),
+.notae-topbar:has(.notae-topbar-templates[open]) {
   position: relative;
   z-index: var(--notae-layer-popover-parent);
   isolation: isolate;
@@ -22961,6 +22965,7 @@ body.notae-pwa-is-standalone .notae-pwa-install-card-ios {
 .notae-topbar-actions:has(.notae-actions-menu[open]),
 .notae-topbar-actions:has(.notae-options-menu[open]),
 .notae-topbar-actions:has(.notae-comments-menu[open]),
+.notae-topbar-actions:has(.notae-topbar-templates[open]),
 .notae-library-popover[open],
 .notae-people-add-menu[open],
 .notae-page-header-action[open],

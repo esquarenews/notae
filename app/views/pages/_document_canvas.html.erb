@@ -2,27 +2,8 @@
 <% page_blocks_route_params = { workspace_slug: workspace.slug, page_id: page.id }.merge(embedded_page_params) %>
 <% embedded_preview = embedded_page_params[:embedded].to_s == "1" || params[:embedded].to_s == "1" %>
 <% can_create_block = local_assigns.fetch(:can_create_block, policy(Block.new(workspace: workspace, page: page, created_by: current_user)).create?) %>
-<% flat_document = blocks_by_parent.empty? || blocks_by_parent.keys == [nil] %>
 
 <div class="notae-doc-canvas" id="notae_doc_canvas">
-  <% if !reader_mode && !embedded_preview && can_create_block && flat_document && PageTemplates::InstantiateService.can_apply_to_nota?(page: page, blocks: blocks_by_parent.fetch(nil, [])) %>
-    <details class="notae-db-inline-details notae-db-split-view-menu notae-nota-canvas-templates">
-      <summary class="notae-chip-button notae-db-template-button">
-        <span>Templates</span>
-        <span class="notae-db-split-view-caret" aria-hidden="true">&#9662;</span>
-      </summary>
-      <div class="notae-db-inline-panel notae-db-split-view-panel">
-        <% PageTemplates::BuiltIn::CATALOG.each do |key, name| %>
-          <%= button_to name,
-                        apply_template_page_path(workspace_slug: workspace.slug, id: page.id),
-                        params: { template: key },
-                        class: "notae-db-split-view-option",
-                        form: { class: "notae-db-split-view-form" } %>
-        <% end %>
-      </div>
-    </details>
-  <% end %>
-
 <%= render partial: "pages/block_tree",
            locals: {
              workspace: workspace,

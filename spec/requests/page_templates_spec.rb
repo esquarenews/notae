@@ -120,9 +120,11 @@ RSpec.describe "Page templates", type: :request do
       nota = workspace.pages.find_by!(title: "Untitled")
       starter = nota.blocks.active.sole
       apply_path = apply_template_page_path(workspace_slug: workspace.slug, id: nota.id)
-      picker = Nokogiri::HTML(response.body).at_css("details.notae-nota-canvas-templates")
+      document = Nokogiri::HTML(response.body)
+      picker = document.at_css(".notae-topbar-actions details.notae-topbar-templates")
       expect(picker.at_css("summary").text).to include("Templates")
       expect(picker.at_css("form")["action"]).to eq(apply_path)
+      expect(document.css("form[action='#{apply_path}']").size).to eq(1)
 
       expect { post apply_path, params: { template: "debug_tech_checklist" } }.not_to change(Page, :count)
       expect(response).to redirect_to(page_path(workspace_slug: workspace.slug, id: nota.id))
@@ -131,7 +133,7 @@ RSpec.describe "Page templates", type: :request do
       expect(nota.blocks.roots.count).to eq(21)
       expect(starter.parent_block).to be_checklist_data_section
       follow_redirect!
-      expect(response.body).not_to include("notae-nota-canvas-templates")
+      expect(response.body).not_to include("notae-topbar-templates")
 
       expect { post apply_path, params: { template: "debug_tech_checklist" } }.not_to change(Block, :count)
       expect(flash[:alert]).to eq("Open a blank nota to use this template.")

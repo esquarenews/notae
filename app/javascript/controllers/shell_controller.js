@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["createMenu", "actionsMenu", "optionsMenu", "workspaceDialog", "workspaceNameInput", "workspaceSlugInput"]
+  static targets = ["createMenu", "actionsMenu", "optionsMenu", "templatesMenu", "workspaceDialog", "workspaceNameInput", "workspaceSlugInput"]
 
   connect() {
     this.sidebar = this.element.querySelector(".notae-sidebar")
@@ -12,6 +12,7 @@ export default class extends Controller {
     this.onSidebarViewportChange = () => this.handleSidebarViewportChange()
     this.onKeydown = (event) => {
       if (event.key === "Escape") {
+        this.closeTemplatesMenu({ restoreFocus: true })
         this.closeCreateMenu()
         this.closeCommentsMenu()
         this.close()
@@ -49,6 +50,7 @@ export default class extends Controller {
     this.closeCreateMenu()
     this.closeActionsMenu()
     this.closeOptionsMenu()
+    this.closeTemplatesMenu()
     this.element.classList.remove("is-mobile-viewport")
     this.element.classList.remove("is-layout-hydrating")
   }
@@ -81,6 +83,7 @@ export default class extends Controller {
     this.closeActionsMenu()
     this.closeOptionsMenu()
     this.closeCommentsMenu()
+    this.closeTemplatesMenu()
     this.sidebarToggle?.setAttribute("aria-expanded", "false")
     if (wasOpen && this.mobileSidebarViewport()) this.sidebarToggle?.focus()
   }
@@ -228,6 +231,13 @@ export default class extends Controller {
     this.clearMenuQuery("options_menu")
   }
 
+  closeTemplatesMenu({ restoreFocus = false } = {}) {
+    if (!this.hasTemplatesMenuTarget || !this.templatesMenuTarget.open) return
+
+    this.templatesMenuTarget.open = false
+    if (restoreFocus) this.templatesMenuTarget.querySelector("summary")?.focus()
+  }
+
   syncTopbarMenus(event) {
     const openedMenu = event.currentTarget
     if (!(openedMenu instanceof HTMLElement)) return
@@ -237,6 +247,7 @@ export default class extends Controller {
     const menus = [
       this.hasActionsMenuTarget ? this.actionsMenuTarget : null,
       this.hasOptionsMenuTarget ? this.optionsMenuTarget : null,
+      this.hasTemplatesMenuTarget ? this.templatesMenuTarget : null,
       commentsMenu
     ].filter(Boolean)
 
@@ -368,6 +379,9 @@ export default class extends Controller {
     this.handleCreateMenuWindowClick(event)
     this.handleActionsMenuWindowClick(event)
     this.handleOptionsMenuWindowClick(event)
+    if (this.hasTemplatesMenuTarget && !this.templatesMenuTarget.contains(event.target)) {
+      this.closeTemplatesMenu()
+    }
   }
 
   handleCreateMenuWindowClick(event) {

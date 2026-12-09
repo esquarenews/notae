@@ -915,7 +915,14 @@ RSpec.describe "Pages", type: :request do
 
     expect(stylesheet).to include(".notae-page-cover-controls {\n  position: absolute;")
     expect(stylesheet).to include("  z-index: var(--notae-layer-popover-region);")
-    expect(stylesheet).to include(".notae-topbar:has(.notae-actions-menu[open]),\n.notae-topbar:has(.notae-options-menu[open]),\n.notae-topbar:has(.notae-comments-menu[open]) {\n  position: relative;\n  z-index: var(--notae-layer-popover-parent);")
+    expect(stylesheet).to include(<<~CSS)
+      .notae-topbar:has(.notae-actions-menu[open]),
+      .notae-topbar:has(.notae-options-menu[open]),
+      .notae-topbar:has(.notae-comments-menu[open]),
+      .notae-topbar:has(.notae-topbar-templates[open]) {
+        position: relative;
+        z-index: var(--notae-layer-popover-parent);
+    CSS
   end
 
   it "uses shared heading scale tokens for major page titles" do
