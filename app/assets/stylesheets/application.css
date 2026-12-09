@@ -15156,7 +15156,7 @@ body.notae-sidebar-open {
 
 .notae-shell.is-mobile-viewport .notae-page-header-panel,
 .notae-shell.is-mobile-viewport .notae-cover-picker-panel:not(.is-embedded),
-.notae-shell.is-mobile-viewport .notae-db-inline-panel,
+.notae-shell.is-mobile-viewport .notae-db-inline-panel:not(.notae-topbar-templates > *),
 .notae-shell.is-mobile-viewport .notae-db-settings-panel {
   position: fixed;
   left: calc(env(safe-area-inset-left, 0px) + var(--notae-overlay-mobile-gutter));

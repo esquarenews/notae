@@ -122,9 +122,9 @@ RSpec.describe "Page templates", type: :request do
       apply_path = apply_template_page_path(workspace_slug: workspace.slug, id: nota.id)
       document = Nokogiri::HTML(response.body)
       picker = document.at_css(".notae-topbar-actions details.notae-topbar-templates")
-      expect(document.at_css("#notae_doc_canvas details.notae-topbar-templates")).to be_nil
       expect(picker.at_css("summary").text).to include("Templates")
       expect(picker.at_css("form")["action"]).to eq(apply_path)
+      expect(document.css("form[action='#{apply_path}']").size).to eq(1)
 
       expect { post apply_path, params: { template: "debug_tech_checklist" } }.not_to change(Page, :count)
       expect(response).to redirect_to(page_path(workspace_slug: workspace.slug, id: nota.id))
