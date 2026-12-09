@@ -54,6 +54,25 @@
                  workspace: @workspace,
                  page: @page %>
     <% end %>
+    <% if !@page_reader_mode && @can_create_block && PageTemplates::InstantiateService.can_apply_to_nota?(page: @page, blocks: @active_blocks) %>
+      <details class="notae-db-inline-details notae-db-split-view-menu notae-topbar-templates"
+               data-shell-target="templatesMenu"
+               data-action="toggle->shell#syncTopbarMenus">
+        <summary class="notae-chip-button notae-actions-trigger">
+          <span>Templates</span>
+          <span class="notae-db-split-view-caret" aria-hidden="true">&#9662;</span>
+        </summary>
+        <div class="notae-db-inline-panel notae-db-split-view-panel">
+          <% PageTemplates::BuiltIn::CATALOG.each do |key, name| %>
+            <%= button_to name,
+                          apply_template_page_path(workspace_slug: @workspace.slug, id: @page.id),
+                          params: { template: key },
+                          class: "notae-db-split-view-option",
+                          form: { class: "notae-db-split-view-form" } %>
+          <% end %>
+        </div>
+      </details>
+    <% end %>
   <% end %>
 <% end %>
 
