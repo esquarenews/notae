@@ -4,7 +4,7 @@ class BlockPolicy < ApplicationPolicy
   end
 
   def create?
-    page_policy.update?
+    !record.checklist_section? && page_policy.update?
   end
 
   def update?

@@ -106,6 +106,21 @@
                   <% end %>
                 </li>
                 <li class="notae-create-menu-item">
+                  <details class="notae-nota-template-menu">
+                    <summary class="notae-create-menu-button">
+                      <span class="notae-nota-template-chevron" aria-hidden="true"></span>
+                      <span>Nota templates</span>
+                    </summary>
+                    <% PageTemplates::BuiltIn::CATALOG.each do |key, name| %>
+                      <%= button_to name,
+                                    instantiate_page_template_path(workspace_slug: workspace.slug, id: key),
+                                    class: "notae-create-menu-button",
+                                    form: { class: "notae-create-menu-form" },
+                                    data: { action: "click->shell#closeCreateMenu" } %>
+                    <% end %>
+                  </details>
+                </li>
+                <li class="notae-create-menu-item">
                   <%= form_with model: Page.new, url: pages_path(workspace_slug: workspace.slug), class: "notae-create-menu-form" do |form| %>
                     <%= form.hidden_field :title, value: "Meeting notes" %>
                     <%= form.hidden_field :page_kind, value: "meeting_note" %>

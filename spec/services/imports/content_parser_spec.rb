@@ -1,4 +1,5 @@
 require "rails_helper"
+require "timeout"
 require "zip"
 
 RSpec.describe Imports::ContentParser, type: :service do
@@ -21,6 +22,16 @@ RSpec.describe Imports::ContentParser, type: :service do
     expect(result.documents.size).to eq(1)
     blocks = result.documents.first.blocks
     expect(blocks.map { |block| block[:block_type] }).to include("heading_1", "todo_list", "ordered_list")
+  end
+
+  it "preserves literal bracketed text alongside Markdown formatting" do
+    result = Timeout.timeout(2) do
+      described_class.parse(filename: "notes.md", io: make_io("Check [a], then read **this**."))
+    end
+
+    nodes = result.documents.first.blocks.first[:content_json].dig("content", 0, "content")
+    expect(nodes.pluck("text").join).to eq("Check [a], then read this.")
+    expect(nodes.find { |node| node["text"] == "this" }.fetch("marks")).to eq([ { "type" => "bold" } ])
   end
 
   it "parses html structure into heading and paragraph blocks" do

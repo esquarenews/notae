@@ -1,0 +1,33 @@
+<% can_edit_notes = !reader_mode && embedded_page_params[:embedded].blank? && policy(page).update? %>
+
+<section id="block_<%= block.id %>"
+         class="notae-checklist-section"
+         data-block-list-target="item"
+         data-block-id="<%= block.id %>"
+         data-block-index="<%= index %>">
+  <div class="notae-checklist-reference">
+    <%= render_block_static_content(block) %>
+  </div>
+
+  <div class="notae-checklist-notes" role="group" aria-label="Notes for <%= block.checklist_section_title %>">
+    <p class="notae-checklist-notes-label" aria-hidden="true">Notes</p>
+    <%= render "pages/block_tree",
+               workspace: workspace,
+               page: page,
+               blocks_by_parent: blocks_by_parent,
+               parent_id: block.id,
+               reader_mode: !can_edit_notes,
+               embedded_page_params: embedded_page_params %>
+
+    <% if can_edit_notes %>
+      <%= form_with scope: :block,
+                    url: page_blocks_path(workspace_slug: workspace.slug, page_id: page.id),
+                    class: "notae-checklist-add-note",
+                    data: { turbo_stream: true } do |form| %>
+        <%= form.hidden_field :parent_block_id, value: block.id, id: nil %>
+        <%= form.hidden_field :block_type, value: "paragraph", id: nil %>
+        <%= form.button "+ Add note", type: :submit, class: "notae-doc-add-button" %>
+      <% end %>
+    <% end %>
+  </div>
+</section>

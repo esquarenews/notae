@@ -9,7 +9,7 @@
      data-block-list-page-id-value="<%= page.id %>"
      data-block-list-parent-id-value="<%= parent_id %>">
   <% blocks.each_with_index do |block, index| %>
-    <%= render partial: "pages/block_item",
+    <%= render partial: block.checklist_section? ? "pages/checklist_section" : "pages/block_item",
                locals: {
                  workspace: workspace,
                  page: page,

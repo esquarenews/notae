@@ -525,7 +525,7 @@ module Imports
           next
         end
 
-        next_special = remaining.index(/(\[|\*\*|\*|`)/)
+        next_special = remaining.index(/[\[\*`]/, 1)
         chunk = next_special ? remaining[0...next_special] : remaining
         append_inline_text(output, chunk)
         remaining = next_special ? remaining[next_special..] : ""

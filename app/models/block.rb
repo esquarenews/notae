@@ -2,6 +2,7 @@ class Block < ApplicationRecord
   include PgSearch::Model
 
   POSITION_GAP = 1024
+  CHECKLIST_SECTION_TYPE = "checklist_section".freeze
   DEFAULT_CONTENT = { "type" => "doc", "content" => [ { "type" => "paragraph" } ] }.freeze
   EMBED_ALLOWLIST = %w[
     youtube.com
@@ -32,6 +33,7 @@ class Block < ApplicationRecord
   validates :position, numericality: { greater_than: 0, only_integer: true }
   validates :search_text, presence: true
   validate :validate_embed_domain
+  validate :validate_checklist_section_changes, on: :update
 
   scope :active, -> { where(archived_at: nil) }
   scope :archived, -> { where.not(archived_at: nil) }
@@ -69,6 +71,14 @@ class Block < ApplicationRecord
 
   def metadata
     content_json.is_a?(Hash) ? content_json : {}
+  end
+
+  def checklist_section?
+    block_type == CHECKLIST_SECTION_TYPE
+  end
+
+  def checklist_section_title
+    content_json.dig("content", 0, "content", 0, "text")
   end
 
   def color
@@ -138,6 +148,13 @@ class Block < ApplicationRecord
   end
 
   private
+
+  def validate_checklist_section_changes
+    return unless checklist_section? || block_type_in_database == CHECKLIST_SECTION_TYPE
+    return if (changes_to_save.keys & %w[block_type content_json parent_block_id archived_at]).empty?
+
+    errors.add(:base, "Checklist text is locked.")
+  end
 
   def set_workspace_from_page
     self.workspace = page.workspace if page.present?

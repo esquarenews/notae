@@ -66,6 +66,7 @@
 <% doc_layout_classes << "is-font-mono" if @page.font_style == "mono" %>
 <% doc_layout_classes << "is-reader-mode" if @page_reader_mode %>
 <% doc_layout_classes << "is-embedded-preview" if embedded_preview %>
+<% doc_layout_classes << "has-checklist" if @blocks_by_parent[nil]&.any?(&:checklist_section?) %>
 <% page_split_layout_classes = [ "notae-page-split-layout" ] %>
 <% page_split_layout_classes << "has-side-peek" if @split_page.present? %>
 <% page_split_layout_classes << "has-covered-primary" if @split_page.present? && has_cover && !embedded_preview %>
