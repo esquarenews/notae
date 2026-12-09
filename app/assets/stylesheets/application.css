@@ -12606,6 +12606,10 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
   margin-block-end: 0.75rem;
 }
 
+.notae-checklist-section.is-full-width {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .notae-nota-canvas-templates {
   display: table;
   margin-inline-start: auto;

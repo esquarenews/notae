@@ -25,11 +25,18 @@ module PageTemplates
         "page_title" => name,
         "blocks" => sections.each_with_index.flat_map do |blocks, index|
           key = "section-#{index}"
+          content = {
+            "type" => "doc",
+            "content" => blocks.flat_map { |block| block[:content_json].fetch("content") }
+          }
+          # A reference before the first checklist heading introduces the Data editor.
+          content["notae_checklist_data_section"] = true if blocks.first[:block_type] == "paragraph"
+
           [
             {
               "key" => key,
               "block_type" => Block::CHECKLIST_SECTION_TYPE,
-              "content_json" => { "type" => "doc", "content" => blocks.flat_map { |block| block[:content_json].fetch("content") } }
+              "content_json" => content
             },
             {
               "key" => "#{key}-notes",

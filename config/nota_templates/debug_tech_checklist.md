@@ -1,3 +1,5 @@
+HCO PL 23 AUG 79R, Iss II, rev 24 Jun 88, DEBUG TECH CHECKLIST
+
 ## INSPECTION
 
 **00.** The first action in debugging an area is an inspection to see what is going on in terms of production.
