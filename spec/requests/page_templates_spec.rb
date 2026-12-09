@@ -5,9 +5,10 @@ RSpec.describe "Page templates", type: :request do
     let(:owner) { User.create!(email: "checklist-owner@example.com", password: "password123") }
     let(:workspace) { Workspace.create!(name: "Checklist requests", slug: "checklist-requests") }
     let(:template_path) { instantiate_page_template_path(workspace_slug: workspace.slug, id: "debug_tech_checklist") }
+    let(:citation) { "HCO PL 23 AUG 79R, Iss II, rev 24 Jun 88, DEBUG TECH CHECKLIST" }
     let(:notes_doc) do
       { "type" => "doc", "content" => [
-        { "type" => "paragraph", "content" => [ { "type" => "text", "text" => "Inspection complete." } ] }
+        { "type" => "paragraph", "content" => [ { "type" => "text", "text" => "Production data entered." } ] }
       ] }
     end
 
@@ -28,16 +29,25 @@ RSpec.describe "Page templates", type: :request do
 
       nota = workspace.pages.find_by!(title: "Debug Tech Checklist")
       sections = nota.blocks.roots.ordered
-      expect(sections.map(&:checklist_section_title)).to eq([ "INSPECTION", *("A".."S").map { |letter| "Section #{letter}" } ])
+      expect(sections.map(&:checklist_section_title)).to eq([ citation, "INSPECTION", *("A".."S").map { |letter| "Section #{letter}" } ])
       expect(sections).to all(be_checklist_section)
-      expect(sections.flat_map { |section| section.child_blocks.map(&:content_json) }).to eq([ Block::DEFAULT_CONTENT ] * 20)
+      expect(sections.flat_map { |section| section.child_blocks.map(&:content_json) }).to eq([ Block::DEFAULT_CONTENT ] * 21)
 
       document = Nokogiri::HTML(response.body)
       expect(document.css(".notae-checklist-reference [data-controller='block-editor']")).to be_empty
-      expect(document.css(".notae-checklist-notes [data-controller='block-editor']").size).to eq(20)
-      expect(document.at_css(".notae-checklist-notes")["aria-label"]).to eq("Notes for INSPECTION")
+      expect(document.css(".notae-checklist-notes [data-controller='block-editor']").size).to eq(21)
+      top_section = document.at_css(".notae-checklist-section")
+      expect(top_section.classes).to include("is-full-width")
+      expect(top_section.at_css(".notae-checklist-reference").text.strip).to eq(citation)
+      data_panel = top_section.at_css(".notae-checklist-notes")
+      data_heading = data_panel.at_css("h2")
+      expect(data_heading.text).to eq("Data")
+      expect(data_panel["aria-labelledby"]).to eq(data_heading["id"])
+      expect(data_panel.at_css("[data-block-editor-target='editor']").text.strip).to be_empty
+
+      expect(document.at_css(".notae-checklist-notes[aria-label]")["aria-label"]).to eq("Notes for INSPECTION")
       checklist = document.css(".notae-checklist-reference")
-      expect(checklist.first.css("ol li").size).to eq(5)
+      expect(checklist[1].css("ol li").size).to eq(5)
       expect(checklist.flat_map { |section| section.css("strong").map(&:text) }.grep(/\A[A-S]\d+\./).size).to eq(84)
       expect(checklist.last.text).to include("S2. ARE THERE PEOPLE", "L. Ron Hubbard")
 
@@ -46,6 +56,10 @@ RSpec.describe "Page templates", type: :request do
             params: { block: { content_json: notes_doc } }, as: :json
       expect(response).to have_http_status(:ok)
       expect(note.reload.content_json).to eq(notes_doc)
+
+      get page_path(workspace_slug: workspace.slug, id: nota.id)
+      rendered = Nokogiri::HTML(response.body).at_css(".notae-checklist-section.is-full-width")
+      expect(rendered.at_css(".notae-checklist-notes").text).to include("Production data entered.")
 
       post template_path
       new_nota = workspace.pages.find_by!(id: response.location.split("/").last)
@@ -94,11 +108,12 @@ RSpec.describe "Page templates", type: :request do
            params: { page_template: { title: "Copied checklist" } }
       copy = workspace.pages.find_by!(title: "Copied checklist")
 
-      expect(copy.blocks.roots.count).to eq(20)
-      expect(copy.blocks.roots.ordered.map { |section| section.child_blocks.size }).to eq([ 1 ] * 20)
+      expect(copy.blocks.roots.count).to eq(21)
+      expect(copy.blocks.roots.ordered.first).to be_checklist_data_section
+      expect(copy.blocks.roots.ordered.map { |section| section.child_blocks.size }).to eq([ 1 ] * 21)
     end
 
-    it "applies the template inside a new nota and keeps the existing editor for the first notes panel" do
+    it "applies the template inside a new nota and keeps the existing editor for Data" do
       sign_in owner
       post pages_path(workspace_slug: workspace.slug), params: { page: { title: "Untitled" } }
       follow_redirect!
@@ -113,7 +128,8 @@ RSpec.describe "Page templates", type: :request do
       expect(response).to redirect_to(page_path(workspace_slug: workspace.slug, id: nota.id))
       expect(nota.reload.title).to eq("Debug Tech Checklist")
       expect(starter.reload.parent_block).to eq(nota.blocks.roots.ordered.first)
-      expect(nota.blocks.roots.count).to eq(20)
+      expect(nota.blocks.roots.count).to eq(21)
+      expect(starter.parent_block).to be_checklist_data_section
       follow_redirect!
       expect(response.body).not_to include("notae-nota-canvas-templates")
 

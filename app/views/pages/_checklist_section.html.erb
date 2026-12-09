@@ -1,7 +1,10 @@
 <% can_edit_notes = !reader_mode && embedded_page_params[:embedded].blank? && policy(page).update? %>
+<% data_section = block.checklist_data_section? %>
+<% data_heading_id = "checklist_data_#{block.id}" if data_section %>
+<% notes_aria = data_section ? { labelledby: data_heading_id } : { label: "Notes for #{block.checklist_section_title}" } %>
 
 <section id="block_<%= block.id %>"
-         class="notae-checklist-section"
+         class="notae-checklist-section<%= " is-full-width" if data_section %>"
          data-block-list-target="item"
          data-block-id="<%= block.id %>"
          data-block-index="<%= index %>">
@@ -9,8 +12,12 @@
     <%= render_block_static_content(block) %>
   </div>
 
-  <div class="notae-checklist-notes" role="group" aria-label="Notes for <%= block.checklist_section_title %>">
-    <p class="notae-checklist-notes-label" aria-hidden="true">Notes</p>
+  <%= tag.div class: "notae-checklist-notes", role: "group", aria: notes_aria do %>
+    <% if data_section %>
+      <h2 class="notae-checklist-notes-label" id="<%= data_heading_id %>">Data</h2>
+    <% else %>
+      <p class="notae-checklist-notes-label" aria-hidden="true">Notes</p>
+    <% end %>
     <%= render "pages/block_tree",
                workspace: workspace,
                page: page,
@@ -29,5 +36,5 @@
         <%= form.button "+ Add note", type: :submit, class: "notae-doc-add-button" %>
       <% end %>
     <% end %>
-  </div>
+  <% end %>
 </section>

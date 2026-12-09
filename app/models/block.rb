@@ -81,6 +81,10 @@ class Block < ApplicationRecord
     content_json.dig("content", 0, "content", 0, "text")
   end
 
+  def checklist_data_section?
+    metadata["notae_checklist_data_section"] == true
+  end
+
   def color
     metadata["notae_color"].presence
   end
