@@ -2,8 +2,7 @@ module PageTemplates
   class CreateFromPageService
     class << self
       def call(page:, created_by:, name:)
-        blocks = page.blocks.active.order(:position, :created_at).includes(asset_attachment: :blob).to_a
-        snapshot_blocks = blocks.map do |block|
+        snapshot_blocks = ordered_blocks(page).map do |block|
           {
             "key" => block.id,
             "parent_key" => block.parent_block_id,
@@ -25,6 +24,23 @@ module PageTemplates
             "blocks" => snapshot_blocks
           }
         )
+      end
+
+      private
+
+      def ordered_blocks(page)
+        blocks = page.blocks.active.order(:position, :created_at).includes(asset_attachment: :blob).to_a
+        blocks_by_id = blocks.index_by(&:id)
+        children_by_parent = blocks.group_by(&:parent_block_id)
+        ordered = blocks.reject { |block| blocks_by_id.key?(block.parent_block_id) }
+        index = 0
+
+        while (block = ordered[index])
+          ordered.concat(children_by_parent.fetch(block.id, []))
+          index += 1
+        end
+
+        ordered | blocks
       end
     end
   end

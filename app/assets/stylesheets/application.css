@@ -913,6 +913,38 @@ body.notae-theme-dark .notae-workspace-home-banner-svg {
   background: #efedeb;
 }
 
+.notae-nota-template-menu > summary {
+  list-style: none;
+}
+
+.notae-nota-template-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.notae-nota-template-chevron {
+  flex: 0 0 auto;
+  inline-size: 0.48rem;
+  block-size: 0.48rem;
+  margin-inline: 0.26rem;
+  border-block-start: 1px solid currentColor;
+  border-inline-end: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.notae-nota-template-menu[open] .notae-nota-template-chevron {
+  transform: rotate(135deg);
+}
+
+.notae-nota-template-menu .notae-create-menu-form {
+  padding-inline-start: 1rem;
+}
+
+@media (pointer: coarse) {
+  .notae-nota-template-menu .notae-create-menu-button {
+    min-block-size: 3rem;
+  }
+}
+
 .notae-create-menu-icon {
   width: 1rem;
   height: 1rem;
@@ -12565,6 +12597,100 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 .notae-doc-tree {
   display: grid;
   gap: 0.25rem;
+}
+
+.notae-checklist-section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+  margin-block-end: 0.75rem;
+}
+
+.notae-nota-canvas-templates {
+  display: table;
+  margin-inline-start: auto;
+  margin-block-end: 0.5rem;
+}
+
+.notae-doc-layout.has-checklist .notae-page-title-input {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notae-checklist-reference,
+.notae-checklist-notes {
+  min-inline-size: 0;
+  padding: 1rem;
+  border: 1px solid;
+  border-radius: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.notae-checklist-reference {
+  --notae-checklist-ink: #17472e;
+  --notae-heading-ink: var(--notae-checklist-ink);
+  color: var(--notae-checklist-ink);
+  background: #f3f9f4;
+  border-color: #cedfd2;
+}
+
+.notae-checklist-reference .ProseMirror {
+  color: inherit;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.notae-checklist-reference :is(h2, p) {
+  margin-block: 0 0.65rem;
+  color: inherit;
+}
+
+.notae-checklist-reference :last-child {
+  margin-block-end: 0;
+}
+
+.notae-checklist-notes {
+  border-color: #77716c;
+}
+
+.notae-checklist-notes-label {
+  margin-block: 0 0.4rem;
+  font-weight: 600;
+}
+
+.notae-checklist-notes > .notae-doc-tree > .notae-doc-block:only-child .notae-doc-editor {
+  min-block-size: 7rem;
+}
+
+.notae-checklist-notes :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.notae-checklist-notes > .notae-doc-tree:has(> [data-block-id]) + .notae-checklist-add-note {
+  display: none;
+}
+
+body.notae-theme-dark .notae-checklist-reference {
+  --notae-checklist-ink: #c0e7c9;
+  background: #182c22;
+  border-color: #3f5b49;
+}
+
+body.notae-theme-dark .notae-checklist-notes {
+  border-color: #858d9b;
+}
+
+@media (prefers-color-scheme: dark) {
+  body.notae-theme-system .notae-checklist-reference {
+    --notae-checklist-ink: #c0e7c9;
+    background: #182c22;
+    border-color: #3f5b49;
+  }
+
+  body.notae-theme-system .notae-checklist-notes {
+    border-color: #858d9b;
+  }
 }
 
 .notae-doc-block {

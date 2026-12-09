@@ -232,6 +232,7 @@ Rails.application.routes.draw do
         get :export_pdf, to: "page_exports#pdf"
         post :export_zip, to: "page_exports#create"
         post :save_as_template, to: "page_templates#create"
+        post :apply_template, to: "page_templates#apply"
         get "panels/:panel", action: :panel, as: :panel
       end
 
