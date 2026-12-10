@@ -45,19 +45,19 @@ RSpec.describe "Library page", type: :request do
     expect(library_apply_button_classes(response.body)).to include("notae-chip-button-primary", "notae-library-apply-button")
 
     default_titles = library_titles(response.body)
-    expect(default_titles).to include("Product brief", "Quarterly archive", "Weekly meeting notes", "🗃️ Roadmap DB")
+    expect(default_titles).to include("Product brief", "Quarterly archive", "Weekly meeting notes", "Roadmap DB")
     expect(default_titles).to include("Other workspace page")
     expect(default_titles).not_to include(workspace.name)
     expect(library_row_text(response.body, "Other workspace page")).to include("Library Other")
 
     get workspace_library_path(workspace_slug: workspace.slug), params: { workspace_filter: workspace.slug }
     single_workspace_titles = library_titles(response.body)
-    expect(single_workspace_titles).to include("Product brief", "Quarterly archive", "Weekly meeting notes", "🗃️ Roadmap DB")
+    expect(single_workspace_titles).to include("Product brief", "Quarterly archive", "Weekly meeting notes", "Roadmap DB")
     expect(single_workspace_titles).not_to include("Other workspace page")
 
     get workspace_library_path(workspace_slug: workspace.slug), params: { tab: "recents", workspace_filter: "all" }
     recents_titles = library_titles(response.body)
-    expect(recents_titles).to include("Product brief", "Weekly meeting notes", "🗃️ Roadmap DB", "Other workspace page")
+    expect(recents_titles).to include("Product brief", "Weekly meeting notes", "Roadmap DB", "Other workspace page")
     expect(recents_titles).not_to include("Quarterly archive")
 
     get workspace_library_path(workspace_slug: workspace.slug), params: { workspace_filter: "all", source: "meeting" }
@@ -67,7 +67,7 @@ RSpec.describe "Library page", type: :request do
 
     get workspace_library_path(workspace_slug: workspace.slug), params: { tab: "favorites" }
     favorite_titles = library_titles(response.body)
-    expect(favorite_titles).to include("Weekly meeting notes", "🗃️ Roadmap DB")
+    expect(favorite_titles).to include("Weekly meeting notes", "Roadmap DB")
     expect(favorite_titles).not_to include("Product brief")
 
     get workspace_library_path(workspace_slug: workspace.slug), params: { workspace_filter: "all", q: "Other workspace page" }
@@ -207,7 +207,7 @@ RSpec.describe "Library page", type: :request do
     get workspace_library_path(workspace_slug: workspace.slug)
 
     titles = library_titles(response.body)
-    expect(titles).to include("Standalone page", "🗃️ Ops grid")
+    expect(titles).to include("Standalone page", "Ops grid")
     expect(titles).not_to include("Grid shell page")
   end
 

@@ -22,19 +22,18 @@ RSpec.describe "Pages", type: :request do
   it "renders the shared topbar as a translucent blurred surface" do
     stylesheet = Rails.root.join("app/assets/stylesheets/application.css").read
 
-    expect(stylesheet).to include("--notae-glass-surface: rgba(255, 255, 255, 0.012);")
-    expect(stylesheet).to include("--notae-glass-surface-soft: rgba(255, 255, 255, 0.006);")
+    expect(stylesheet).to include("--notae-glass-amount: calc(var(--notae-glass-preview, var(--notae-glass-intensity, 55)) / 100);")
     expect(stylesheet).to include(".notae-shell {\n  --notae-topbar-overlay-depth: 4.15rem;")
     expect(stylesheet).to include("  --notae-topbar-content-clearance: calc(var(--notae-topbar-overlay-depth) + 0.35rem);")
     expect(stylesheet).to include(".notae-topbar {\n  min-height: 4rem;")
     expect(stylesheet).to include("  position: sticky;\n  top: 0.9rem;\n  z-index: 240;\n  isolation: isolate;")
     expect(stylesheet).to include("  border: 1px solid var(--notae-glass-border);")
-    expect(stylesheet).to include("  background: var(--notae-glass-surface);")
-    expect(stylesheet).to include("  -webkit-backdrop-filter: blur(28px) saturate(1.18);")
-    expect(stylesheet).to include("  backdrop-filter: blur(28px) saturate(1.18);")
+    expect(stylesheet).to include("  background: var(--notae-glass-shine), var(--notae-glass-surface);")
+    expect(stylesheet).to include("  -webkit-backdrop-filter: var(--notae-glass-filter);")
+    expect(stylesheet).to include("  backdrop-filter: var(--notae-glass-filter);")
     expect(stylesheet).not_to include("body.notae-theme-dark .notae-topbar,")
     expect(stylesheet).not_to include("body.notae-theme-system .notae-topbar,")
-    expect(stylesheet).to include(".notae-sidebar,\n.notae-ai-rail,\n.notae-mobile-tabbar {\n  background: color-mix(in srgb, var(--notae-panel-elevated) 82%, transparent);\n}")
+    expect(stylesheet).to include(".notae-sidebar,\n.notae-ai-rail,\n.notae-mobile-tabbar {\n  background: var(--notae-surface);\n}")
     expect(stylesheet).to include(".notae-content {\n  padding: var(--notae-topbar-content-clearance) clamp(1.1rem, 3vw, 2.8rem) 2.4rem;\n}")
     expect(stylesheet).to include(".notae-content.notae-content-page {\n  max-width: none;\n  margin: 0;\n  padding: var(--notae-topbar-content-clearance) 0 1.9rem;\n}")
     expect(stylesheet).to include(".notae-content.notae-content-home {\n  max-width: none;\n  margin: 0;\n  padding: var(--notae-topbar-content-clearance) 0 1.9rem;\n}")
@@ -1185,14 +1184,14 @@ RSpec.describe "Pages", type: :request do
       expect(toggle).to be_present
       expect(toggle["data-action"]).to include("sidebar-section#toggle")
       expect(toggle["aria-expanded"]).to eq("true")
-      expect(toggle.at_css(".notae-sidebar-section-chevron")&.text.to_s).to include("▾")
+      expect(toggle.at_css('.notae-sidebar-section-chevron[data-notae-icon="chevron_down"] svg')).to be_present
 
       create_button = section.at_css("button.notae-sidebar-section-create")
       if [ "Favorites" ].include?(label)
         expect(create_button).to be_nil
       else
         expect(create_button).to be_present
-        expect(create_button.text).to eq("[+]")
+        expect(create_button.at_css('[data-notae-icon="plus"] svg')).to be_present
       end
     end
 
@@ -1471,7 +1470,7 @@ RSpec.describe "Pages", type: :request do
     follow_redirect!
     html = Nokogiri::HTML(response.body)
     expect(html.at_css("#page-options-menu[open]")).to be_present
-    expect(response.body).to include("⚙")
+    expect(html.at_css('#page-options-menu summary[aria-label="Options"] [data-notae-icon="settings"] svg')).to be_present
     expect(response.body).to include('data-controller="copy-text options-menu lazy-panel"')
     expect(response.body).not_to include("Public share links")
 

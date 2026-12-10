@@ -1,5 +1,5 @@
 <% content_for :title, "Operations settings" %>
-<% content_for :topbar_page_icon, "📡" %>
+<% content_for :topbar_page_icon do %><%= notae_icon_svg(:operations) %><% end %>
 <% content_for :topbar_privacy, "Admin" %>
 <% content_for :topbar_actions do %>
   <%= link_to "Open workspace", workspace_path(@workspace.slug), class: "notae-chip-button" %>

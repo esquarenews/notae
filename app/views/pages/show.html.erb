@@ -29,7 +29,7 @@
                       class: "notae-inline-icon-button notae-favorite-toggle is-favorited",
                       title: "Remove from favorites",
                       aria: { label: "Remove from favorites" } do %>
-          ★
+          <%= notae_icon_svg(:favorite) %>
         <% end %>
       <% else %>
         <%= button_to page_favorite_path(workspace_slug: @workspace.slug, page_id: @page.id),
@@ -37,7 +37,7 @@
                       class: "notae-inline-icon-button notae-favorite-toggle",
                       title: "Add to favorites",
                       aria: { label: "Add to favorites" } do %>
-          ☆
+          <%= notae_icon_svg(:favorite) %>
         <% end %>
       <% end %>
       <%= render "pages/comments_menu",
@@ -59,8 +59,9 @@
                data-shell-target="templatesMenu"
                data-action="toggle->shell#syncTopbarMenus">
         <summary class="notae-chip-button notae-actions-trigger">
+          <%= notae_icon_svg(:templates) %>
           <span>Templates</span>
-          <span class="notae-db-split-view-caret" aria-hidden="true">&#9662;</span>
+          <%= notae_icon_svg(:chevron_down, css_class: "notae-db-split-view-caret") %>
         </summary>
         <div class="notae-db-inline-panel notae-db-split-view-panel">
           <% PageTemplates::BuiltIn::CATALOG.each do |key, name| %>
@@ -169,7 +170,7 @@
                          data-lazy-panel-error-text-value="Could not load emoji."
                          data-lazy-panel-focus-selector-value="input[type='search']">
                   <summary aria-label="<%= shell_page.icon.present? ? "Change icon" : "Add icon" %>">
-                    <span class="notae-page-header-action-icon">◌</span>
+                    <%= notae_icon_svg(:emoji, css_class: "notae-page-header-action-icon") %>
                     <span class="notae-page-header-action-label"><%= shell_page.icon.present? ? "Change icon" : "Add icon" %></span>
                   </summary>
                   <%= render "shared/icon_picker_panel" %>
@@ -181,7 +182,7 @@
                          data-lazy-panel-loading-text-value="Loading covers..."
                          data-lazy-panel-error-text-value="Could not load covers.">
                   <summary aria-label="<%= has_cover ? "Change cover" : "Add cover" %>">
-                    <span class="notae-page-header-action-icon">▭</span>
+                    <%= notae_icon_svg(:photo, css_class: "notae-page-header-action-icon") %>
                     <span class="notae-page-header-action-label"><%= has_cover ? "Change cover" : "Add cover" %></span>
                   </summary>
                   <div class="notae-page-header-panel notae-page-header-cover-panel">
@@ -217,7 +218,7 @@
                         class="notae-page-header-link"
                         data-action="click->shell#openCommentsMenu"
                         aria-label="Add comment">
-                  <span class="notae-page-header-action-icon">💬</span>
+                  <%= notae_icon_svg(:comments, css_class: "notae-page-header-action-icon") %>
                   <span class="notae-page-header-link-label">Add comment</span>
                 </button>
               <% end %>

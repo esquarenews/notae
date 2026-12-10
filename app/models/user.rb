@@ -232,6 +232,7 @@ class User < ApplicationRecord
   before_validation :skip_confirmation_for_internal_create, on: :create
 
   validates :theme_preference, inclusion: { in: THEME_OPTIONS.map(&:last) }
+  validates :glass_intensity, numericality: { only_integer: true, in: 0..100 }
   validates :language_preference, inclusion: { in: LANGUAGE_OPTIONS.map(&:last) }
   validates :date_format_preference, inclusion: { in: DATE_FORMAT_OPTIONS.map(&:last) }
   validates :open_on_start_preference, inclusion: { in: OPEN_ON_START_OPTIONS.map(&:last) }

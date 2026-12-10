@@ -127,8 +127,8 @@ RSpec.describe "Kalendarium", type: :request do
     expect(response).to have_http_status(:ok)
     document = Nokogiri::HTML.parse(response.body)
     navigation_links = document.css(".notae-kalendarium-head-top .notae-kalendarium-nav-buttons a")
-    previous_month = navigation_links.find { |link| link.text.strip == "←" }
-    next_month = navigation_links.find { |link| link.text.strip == "→" }
+    previous_month = navigation_links.find { |link| link["aria-label"] == "Previous calendar period" }
+    next_month = navigation_links.find { |link| link["aria-label"] == "Next calendar period" }
     expect(previous_month&.[]("href")).to include("date=2026-05-02")
     expect(next_month&.[]("href")).to include("date=2026-07-02")
     expect(previous_month&.[]("data-turbo-preload")).to eq("true")

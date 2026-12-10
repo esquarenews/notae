@@ -25,7 +25,7 @@
               data-sidebar-section-target="toggle"
               data-action="sidebar-section#toggle"
               aria-expanded="true">
-        <span class="notae-sidebar-section-chevron" aria-hidden="true">▾</span>
+        <%= notae_icon_svg(:chevron_down, css_class: "notae-sidebar-section-chevron") %>
         <span class="notae-sidebar-label">Workspaces</span>
       </button>
       <% if can_create_workspace %>
@@ -33,7 +33,7 @@
                 class="notae-sidebar-section-create"
                 data-action="click->shell#openWorkspaceDialog"
                 aria-label="Create new Workspace"
-                title="Create new Workspace">[+]</button>
+                title="Create new Workspace"><%= notae_icon_svg(:plus) %></button>
       <% end %>
     </div>
     <div class="notae-sidebar-section-body" data-sidebar-section-target="content">
@@ -72,7 +72,7 @@
               data-sidebar-section-target="toggle"
               data-action="sidebar-section#toggle"
               aria-expanded="true">
-        <span class="notae-sidebar-section-chevron" aria-hidden="true">▾</span>
+        <%= notae_icon_svg(:chevron_down, css_class: "notae-sidebar-section-chevron") %>
         <span class="notae-sidebar-label">Notarum</span>
       </button>
       <% if can_create_page %>
@@ -84,7 +84,7 @@
           <button type="submit"
                   class="notae-sidebar-section-create"
                   aria-label="Create new Nota"
-                  title="Create new Nota">[+]</button>
+                  title="Create new Nota"><%= notae_icon_svg(:plus) %></button>
         <% end %>
       <% end %>
     </div>
@@ -122,7 +122,7 @@
               data-sidebar-section-target="toggle"
               data-action="sidebar-section#toggle"
               aria-expanded="true">
-        <span class="notae-sidebar-section-chevron" aria-hidden="true">▾</span>
+        <%= notae_icon_svg(:chevron_down, css_class: "notae-sidebar-section-chevron") %>
         <span class="notae-sidebar-label">Grids</span>
       </button>
       <% if can_create_database %>
@@ -135,7 +135,7 @@
           <button type="submit"
                   class="notae-sidebar-section-create"
                   aria-label="Create new Grid"
-                  title="Create new Grid">[+]</button>
+                  title="Create new Grid"><%= notae_icon_svg(:plus) %></button>
         <% end %>
       <% end %>
     </div>
@@ -173,7 +173,7 @@
               data-sidebar-section-target="toggle"
               data-action="sidebar-section#toggle"
               aria-expanded="true">
-        <span class="notae-sidebar-section-chevron" aria-hidden="true">▾</span>
+        <%= notae_icon_svg(:chevron_down, css_class: "notae-sidebar-section-chevron") %>
         <span class="notae-sidebar-label">Meetings</span>
       </button>
       <% if can_create_page %>
@@ -186,7 +186,7 @@
           <button type="submit"
                   class="notae-sidebar-section-create"
                   aria-label="Create new Meeting"
-                  title="Create new Meeting">[+]</button>
+                  title="Create new Meeting"><%= notae_icon_svg(:plus) %></button>
         <% end %>
       <% end %>
     </div>
@@ -221,7 +221,7 @@
               data-sidebar-section-target="toggle"
               data-action="sidebar-section#toggle"
               aria-expanded="true">
-        <span class="notae-sidebar-section-chevron" aria-hidden="true">▾</span>
+        <%= notae_icon_svg(:chevron_down, css_class: "notae-sidebar-section-chevron") %>
         <span class="notae-sidebar-label">Favorites</span>
       </button>
     </div>

@@ -47,7 +47,7 @@
                     <span class="notae-library-row-title"><%= row[:title] %></span>
                   <% end %>
                   <% if row[:favorited] %>
-                    <span class="notae-library-row-favorite" aria-label="Favorited">★</span>
+                    <span class="notae-library-row-favorite" role="img" aria-label="Favorited"><%= notae_icon_svg(:favorite) %></span>
                   <% end %>
                 <% end %>
               </td>

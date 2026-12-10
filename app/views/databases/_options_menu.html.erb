@@ -9,7 +9,7 @@
          data-lazy-panel-error-text-value="Could not load options."
          <%= "open" if params[:options_menu].to_s == "open" %>>
   <summary class="notae-chip-button notae-actions-trigger" aria-label="Options">
-    <span class="notae-actions-trigger-icon" aria-hidden="true">⚙</span>
+    <%= notae_icon_svg(:settings, css_class: "notae-actions-trigger-icon") %>
     <span class="notae-actions-trigger-label">Options</span>
   </summary>
   <div class="notae-options-panel" data-options-menu-target="panel" data-lazy-panel-target="container"></div>

@@ -41,6 +41,7 @@ class PreferencesController < ApplicationController
   def preference_params
     permitted = params.fetch(:user, {}).permit(
       :theme_preference,
+      :glass_intensity,
       :language_preference,
       :start_week_preference,
       :show_text_direction_controls,

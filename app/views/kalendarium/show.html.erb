@@ -157,7 +157,7 @@
       </div>
 
       <div class="notae-kalendarium-nav-buttons notae-kalendarium-widget-nav">
-        <%= link_to "←",
+        <%= link_to notae_icon_svg(:arrow_left),
                     kalendarium_path(
                       kalendarium_base_params.merge(
                         view: @view,
@@ -168,10 +168,11 @@
                         year_daily_events: year_daily_events_param
                       ).merge(project_scope_params)
                     ),
+                    aria: { label: "Previous calendar period" },
                     class: "notae-chip-button",
                     data: (@view == "month" ? { turbo_preload: true } : {}) %>
         <span class="notae-kalendarium-date-label" data-kalendarium-focus-target="dateLabel"><%= selected_date_label %></span>
-        <%= link_to "→",
+        <%= link_to notae_icon_svg(:arrow_right),
                     kalendarium_path(
                       kalendarium_base_params.merge(
                         view: @view,
@@ -182,6 +183,7 @@
                         year_daily_events: year_daily_events_param
                       ).merge(project_scope_params)
                     ),
+                    aria: { label: "Next calendar period" },
                     class: "notae-chip-button",
                     data: (@view == "month" ? { turbo_preload: true } : {}) %>
         <%= link_to "Today",
@@ -223,7 +225,7 @@
         <h1 class="notae-tool-page-title">Kalendārium</h1>
         <a class="notae-calendar-jump" href="#calendar-schedule" data-turbo="false">Jump to schedule</a>
         <div class="notae-kalendarium-nav-buttons">
-          <%= link_to "←",
+          <%= link_to notae_icon_svg(:arrow_left),
                       kalendarium_path(
                         kalendarium_base_params.merge(
                           view: @view,
@@ -238,7 +240,7 @@
                       class: "notae-chip-button",
                       data: (@view == "month" ? { turbo_preload: true } : {}) %>
           <span class="notae-kalendarium-date-label" data-kalendarium-focus-target="dateLabel"><%= selected_date_label %></span>
-          <%= link_to "→",
+          <%= link_to notae_icon_svg(:arrow_right),
                       kalendarium_path(
                         kalendarium_base_params.merge(
                           view: @view,
@@ -1106,7 +1108,7 @@
                 <p class="notae-page-subtle">Day agenda</p>
                 <h3 data-kalendarium-month-target="agendaTitle">Events</h3>
               </div>
-              <button type="button" class="notae-inline-icon-button" aria-label="Close day agenda" data-action="kalendarium-month#closeAgenda">✕</button>
+              <button type="button" class="notae-inline-icon-button" aria-label="Close day agenda" data-action="kalendarium-month#closeAgenda"><%= notae_icon_svg(:close_small) %></button>
             </header>
             <% @month_days.each do |day| %>
               <% day_events = @events_by_day[day] || [] %>

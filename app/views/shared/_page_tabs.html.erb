@@ -28,7 +28,7 @@
 
           <% if can_rename_tab || can_delete_tab %>
               <details class="notae-page-tab-menu">
-                <summary class="notae-page-tab-menu-trigger" aria-label="Tab options">⋯</summary>
+                <summary class="notae-page-tab-menu-trigger" aria-label="Tab options"><%= notae_icon_svg(:more) %></summary>
                 <div class="notae-page-tab-menu-panel">
                   <% if can_rename_tab %>
                     <%= form_with model: tab.page,
