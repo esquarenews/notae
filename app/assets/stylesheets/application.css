@@ -24634,7 +24634,8 @@ main.notae-content.notae-admin-content {
   flex-shrink: 0;
 }
 
-.notae-shell.is-mobile-viewport .notae-topbar-actions:has(.notae-home-list-switch) > #database_topbar_edited_at {
+.notae-shell.is-mobile-viewport .notae-topbar-actions:has(.notae-home-list-switch) > #database_topbar_edited_at,
+.notae-shell.is-mobile-viewport .notae-topbar-actions:has(.notae-home-list-switch) > form:has(.notae-favorite-toggle) {
   display: none;
 }
 
