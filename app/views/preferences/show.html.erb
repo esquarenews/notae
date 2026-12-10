@@ -31,7 +31,7 @@
       <div class="notae-pref-row notae-pref-row--glass">
         <div class="notae-pref-copy">
           <%= label_tag "user_glass_intensity", "Glass intensity", class: "notae-pref-label" %>
-          <p class="notae-pref-description" id="glass-intensity-description">Adjust how much the toolbars and menus blur and tint what’s behind them.</p>
+          <p class="notae-pref-description" id="glass-intensity-description">Adjust the transparency and blur of toolbars and menus.</p>
         </div>
         <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch,
                       class: "notae-pref-control-form notae-glass-preference", data: { turbo: false } do |form| %>
