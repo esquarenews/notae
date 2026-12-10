@@ -49,9 +49,9 @@ RSpec.describe "Choosing Home task lists", type: :system do
     path = database_path(workspace_slug: workspace.slug, id: list)
     visit path
     expect(page).to have_css(".notae-shell:not(.is-layout-hydrating)")
-    switch = find('[role="switch"][aria-checked="false"]', text: "Show on workspace Home")
+    switch = find('.notae-topbar-actions [role="switch"][aria-checked="false"]', text: "Show on Home")
     switch.send_keys(:space)
-    expect(page).to have_css('[role="switch"][aria-checked="true"]', text: "Show on workspace Home", wait: 8)
+    expect(page).to have_css('[role="switch"][aria-checked="true"]', text: "Show on Home", wait: 8)
 
     visit workspace_path(workspace.slug, show_home: 1)
     agenda = find('section[aria-labelledby="home-agenda-title"]')
@@ -68,8 +68,16 @@ RSpec.describe "Choosing Home task lists", type: :system do
     expect(lists.native.location.y).to be > agenda.native.location.y
     expect(lists.evaluate_script("this.getBoundingClientRect().right")).to be <= 390
     lists.click_link("December production")
-    find('[role="switch"][aria-checked="true"]', text: "Show on workspace Home").click
-    expect(page).to have_css('[role="switch"][aria-checked="false"]', text: "Show on workspace Home", wait: 8)
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 320, height: 844, deviceScaleFactor: 1, mobile: true)
+    switch = find('.notae-topbar-actions [role="switch"][aria-checked="true"]', text: "Show on Home")
+    expect(switch.evaluate_script("this.getBoundingClientRect().right")).to be <= 320
+    expect(switch.evaluate_script("this.getBoundingClientRect().height")).to be >= 44
+    title = find(".notae-topbar-title")
+    comments = find(".notae-topbar-actions .notae-comments-trigger")
+    expect(title.evaluate_script("this.getBoundingClientRect().width")).to be >= 32
+    expect(title.evaluate_script("this.getBoundingClientRect().right")).to be <= comments.evaluate_script("this.getBoundingClientRect().left")
+    switch.click
+    expect(page).to have_css('[role="switch"][aria-checked="false"]', text: "Show on Home", wait: 8)
     visit workspace_path(workspace.slug, show_home: 1)
     expect(page).to have_text("No task lists on Home yet.")
   end
