@@ -8,21 +8,26 @@
     <h1 class="notae-utility-title">Search</h1>
   </header>
 
-  <%= form_with url: workspace_search_path(workspace_slug: @workspace.slug),
-                method: :get,
-                class: "notae-workspace-home-search notae-utility-search-form",
-                data: { controller: "search-feedback", action: "submit->search-feedback#start" } do |form| %>
-    <%= form.search_field :q,
-                        aria: { label: "Search workspace content" },
-                        value: @query,
-                        placeholder: "Find Notarum, blocks, rows",
-                        class: "notae-auth-input notae-utility-input" %>
-    <%= form.submit "Search", class: "notae-auth-submit notae-utility-submit", data: { search_feedback_target: "submit" } %>
-    <span class="notae-search-feedback-status" role="status" aria-live="polite" hidden data-search-feedback-target="status">
-      <span class="notae-search-feedback-spinner" aria-hidden="true"></span>
-      <span>Searching...</span>
-    </span>
-  <% end %>
+  <search aria-label="Workspace content">
+    <%= form_with url: workspace_search_path(workspace_slug: @workspace.slug),
+                  method: :get,
+                  class: "notae-workspace-home-search notae-utility-search-form",
+                  data: { controller: "search-feedback", action: "submit->search-feedback#start" } do |form| %>
+      <div class="notae-glass-search-field">
+        <%= notae_icon_svg(:search, css_class: "notae-glass-search-icon") %>
+        <%= form.search_field :q,
+                              aria: { label: "Search workspace content" },
+                              value: @query,
+                              placeholder: "Find Notarum, blocks, rows",
+                              class: "notae-auth-input notae-utility-input" %>
+        <%= form.submit "Search", class: "notae-auth-submit notae-utility-submit", data: { search_feedback_target: "submit" } %>
+      </div>
+      <span class="notae-search-feedback-status" role="status" aria-live="polite" hidden data-search-feedback-target="status">
+        <span class="notae-search-feedback-spinner" aria-hidden="true"></span>
+        <span>Searching...</span>
+      </span>
+    <% end %>
+  </search>
 
   <% if @query.present? %>
     <section class="notae-utility-section">

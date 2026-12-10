@@ -21,4 +21,4 @@ flash_messages =
   end
 flash_messages.sort_by! { |(type, _message)| type == "alert" ? 0 : 1 }
 host_classes = [ "notae-flash-host", flash_host_class.presence, ("is-empty" if flash_messages.empty?) ].compact.join(" ")
-%><div id="<%= flash_dom_id %>" class="<%= host_classes %>"><% if flash_messages.any? %><div class="notae-flash-stack"><% flash_messages.each do |type, message| %><% palette = type == "alert" ? "notae-flash alert" : "notae-flash notice" %><p class="<%= palette %>"><%= message %></p><% end %></div><% end %></div>
+%><div id="<%= flash_dom_id %>" class="<%= host_classes %>"><% if flash_messages.any? %><div class="notae-flash-stack"><% flash_messages.each do |type, message| %><% alert = type == "alert" %><p class="notae-flash <%= alert ? "alert" : "notice" %>" role="<%= alert ? "alert" : "status" %>"><%= message %></p><% end %></div><% end %></div>

@@ -156,7 +156,7 @@
         </div>
       </div>
 
-      <div class="notae-kalendarium-nav-buttons notae-kalendarium-widget-nav">
+      <nav class="notae-kalendarium-nav-buttons notae-kalendarium-widget-nav notae-glass-button-group" aria-label="Calendar period">
         <%= link_to notae_icon_svg(:arrow_left),
                     kalendarium_path(
                       kalendarium_base_params.merge(
@@ -198,9 +198,9 @@
                       ).merge(project_scope_params)
                     ),
                     class: "notae-chip-button" %>
-      </div>
+      </nav>
 
-      <div class="notae-kalendarium-view-switch notae-kalendarium-widget-view-switch"
+      <nav class="notae-kalendarium-view-switch notae-kalendarium-widget-view-switch notae-glass-segments"
            aria-label="Quick calendar range switch">
         <% widget_view_options.each do |label, view_option, accessible_label| %>
           <%= link_to label,
@@ -219,12 +219,12 @@
                       aria: { label: accessible_label, current: ("page" if @view == view_option) },
                       data: { kalendarium_focus_target: "viewLink", view_option: view_option } %>
         <% end %>
-      </div>
+      </nav>
     <% else %>
       <div class="notae-kalendarium-head-top">
         <h1 class="notae-tool-page-title">Kalendārium</h1>
         <a class="notae-calendar-jump" href="#calendar-schedule" data-turbo="false">Jump to schedule</a>
-        <div class="notae-kalendarium-nav-buttons">
+        <nav class="notae-kalendarium-nav-buttons notae-glass-button-group" aria-label="Calendar period">
           <%= link_to notae_icon_svg(:arrow_left),
                       kalendarium_path(
                         kalendarium_base_params.merge(
@@ -266,11 +266,11 @@
                         ).merge(project_scope_params)
                       ),
                       class: "notae-chip-button" %>
-        </div>
+        </nav>
       </div>
 
       <div class="notae-kalendarium-head-row">
-        <nav class="notae-kalendarium-view-switch" aria-label="Calendar view">
+        <nav class="notae-kalendarium-view-switch notae-glass-segments" aria-label="Calendar view">
           <% KalendariumController::VIEW_OPTIONS.each do |view_option| %>
             <% view_label = view_option == "next_7_days" ? "Next 7 days" : view_option.titleize %>
             <%= link_to view_label,

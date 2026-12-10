@@ -1595,6 +1595,7 @@ body.notae-theme-dark .notae-workspace-home-banner-svg {
 }
 
 .notae-flash {
+  --notae-flash-dismiss-offset: -6px;
   margin: 0 0 1rem;
   border-radius: 0.6rem;
   border: 1px solid;
@@ -1718,6 +1719,12 @@ body.notae-theme-dark .notae-workspace-home-banner-svg {
   animation-delay: 4.2s;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .notae-flash {
+    --notae-flash-dismiss-offset: 0px;
+  }
+}
+
 @keyframes notae-flash-fade {
   from {
     opacity: 1;
@@ -1727,7 +1734,7 @@ body.notae-theme-dark .notae-workspace-home-banner-svg {
 
   to {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(var(--notae-flash-dismiss-offset));
     visibility: hidden;
   }
 }
@@ -8895,7 +8902,7 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 }
 
 .notae-utility-search-form {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .notae-utility-input {
@@ -10082,8 +10089,9 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 .notae-pref-toggle {
   position: relative;
   display: inline-flex;
-  width: 2.08rem;
-  height: 1.2rem;
+  align-items: center;
+  inline-size: 2.55rem;
+  min-block-size: 1.75rem;
 }
 
 .notae-pref-toggle-input {
@@ -10097,33 +10105,69 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 }
 
 .notae-pref-toggle-track {
-  width: 100%;
-  height: 100%;
+  inline-size: 100%;
+  block-size: 1.38rem;
+  border: 1px solid var(--notae-muted);
   border-radius: 999px;
-  background: #d6d3d1;
+  background: var(--notae-surface-muted);
   position: relative;
-  transition: background-color 120ms ease;
+  pointer-events: none;
 }
 
 .notae-pref-toggle-track::after {
   content: "";
   position: absolute;
-  width: 0.9rem;
-  height: 0.9rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+  inset-block-start: 50%;
+  inset-inline-start: 0.125rem;
+  translate: 0 -50%;
+  border: 1px solid var(--notae-muted);
   border-radius: 999px;
-  background: #fff;
-  top: 0.15rem;
-  left: 0.15rem;
-  box-shadow: 0 1px 3px rgba(41, 37, 36, 0.28);
-  transition: transform 120ms ease;
+  background: var(--notae-surface-raised);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 22%);
 }
 
 .notae-pref-toggle-input:checked + .notae-pref-toggle-track {
-  background: #3b82f6;
+  background: var(--notae-accent);
+  border-color: var(--notae-accent);
 }
 
 .notae-pref-toggle-input:checked + .notae-pref-toggle-track::after {
-  transform: translateX(0.88rem);
+  inset-inline-start: calc(100% - 1.125rem);
+}
+
+.notae-pref-toggle-input:focus-visible + .notae-pref-toggle-track {
+  outline: 2px solid var(--notae-accent);
+  outline-offset: 3px;
+}
+
+@media (pointer: coarse) {
+  .notae-pref-toggle {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .notae-pref-toggle-track::after {
+    transition: inset-inline-start 145ms ease-out, scale 145ms ease-out;
+  }
+
+  .notae-pref-toggle-input:active + .notae-pref-toggle-track::after {
+    scale: calc(1 + 0.3 * var(--notae-glass-amount)) 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .notae-pref-toggle-input {
+    opacity: 1;
+    appearance: auto;
+  }
+
+  .notae-pref-toggle-track {
+    visibility: hidden;
+  }
 }
 
 .notae-general-name-form {
@@ -15538,11 +15582,6 @@ body.notae-theme-system .notae-favorite-toggle.is-favorited {
   min-width: 220px;
 }
 
-.notae-library-search-icon {
-  color: #78716c;
-  font-size: 0.8rem;
-}
-
 .notae-library-search-input {
   width: 100%;
   border: 0;
@@ -15550,10 +15589,6 @@ body.notae-theme-system .notae-favorite-toggle.is-favorited {
   padding: 0.48rem 0.08rem;
   font-size: 0.88rem;
   color: var(--notae-text);
-}
-
-.notae-library-search-input:focus {
-  outline: none;
 }
 
 .notae-library-toolbar-actions {
@@ -15568,11 +15603,6 @@ body.notae-theme-system .notae-favorite-toggle.is-favorited {
 .notae-library-view-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.24rem;
-  padding: 0.18rem;
-  border: 1px solid var(--notae-border);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--notae-surface-raised) 94%, transparent);
 }
 
 .notae-library-view-button {
@@ -15581,17 +15611,9 @@ body.notae-theme-system .notae-favorite-toggle.is-favorited {
   justify-content: center;
   min-height: 2rem;
   padding: 0.32rem 0.74rem;
-  border-radius: 999px;
   font-size: 0.76rem;
   font-weight: 700;
-  color: #57534e;
   text-decoration: none;
-}
-
-.notae-library-view-button.active,
-.notae-library-view-button:hover {
-  background: var(--notae-surface-muted);
-  color: var(--notae-text);
 }
 
 .notae-library-popover {
@@ -24677,6 +24699,18 @@ main.notae-content.notae-admin-content {
   background: currentColor;
 }
 
+@media (forced-colors: none) {
+  .notae-home-switch-track::before,
+  .notae-pref-toggle-track::after {
+    background: var(--notae-glass-shine), var(--notae-surface-raised);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 22%), inset 0 0 2px var(--notae-glass-highlight);
+  }
+
+  .notae-home-switch-track::before {
+    outline: 1px solid var(--notae-muted);
+  }
+}
+
 .notae-home-list-switch[aria-checked="true"] .notae-home-switch-track {
   justify-content: flex-end;
   border-color: var(--notae-accent);
@@ -24776,10 +24810,155 @@ main.notae-content.notae-admin-content {
 
   body.notae-theme .notae-shell :is(.notae-create-menu, .notae-options-panel, .notae-actions-panel,
     .notae-comments-panel, .notae-db-inline-panel, .notae-db-settings-panel,
-    .notae-page-header-panel, .notae-block-menu-panel, .notae-modal-panel) {
+    .notae-page-header-panel, .notae-block-menu-panel, .notae-modal-panel,
+    .notae-library-popover-panel, .notae-kalendarium-calendar-popover, .notae-kalendarium-project-popover) {
     background: var(--notae-glass-shine), var(--notae-glass-menu);
     -webkit-backdrop-filter: var(--notae-glass-filter);
     backdrop-filter: var(--notae-glass-filter);
+  }
+}
+
+/* Related controls share a rim. Current views carry their own raised lens. */
+.notae-theme :is(.notae-glass-segments, .notae-glass-button-group, .notae-glass-search-field) {
+  background: var(--notae-surface-raised);
+  background: var(--notae-glass-shine), var(--notae-glass-surface-control);
+  border: 1px solid var(--notae-border);
+  border-radius: 1.15rem;
+  box-shadow: 0 3px 9px rgb(0 0 0 / 7%), inset 0 1px 0 var(--notae-glass-highlight);
+  gap: 0.2rem;
+  padding: 0.2rem;
+}
+
+.notae-theme :is(.notae-glass-segments, .notae-glass-button-group) > a {
+  border: 1px solid transparent;
+  border-radius: 0.9rem;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  color: var(--notae-text);
+}
+
+.notae-theme .notae-glass-button-group {
+  align-items: center;
+}
+
+.notae-kalendarium-head-row {
+  flex-wrap: wrap;
+}
+
+.notae-kalendarium-head-row > .notae-glass-segments {
+  flex: 0 0 auto;
+  max-inline-size: 100%;
+}
+
+.notae-theme .notae-glass-button-group > .notae-kalendarium-date-label {
+  padding-inline: 0.35rem;
+}
+
+.notae-theme .notae-glass-button-group > a:last-child {
+  border-inline-start-color: var(--notae-border);
+}
+
+.notae-theme .notae-glass-segments > a[aria-current] {
+  position: relative;
+  border-color: var(--notae-border);
+  background: var(--notae-surface-raised);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 10%), inset 0 1px 0 var(--notae-glass-highlight);
+  color: var(--notae-heading-ink);
+}
+
+.notae-theme .notae-glass-segments > a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.15rem;
+  width: 0.85rem;
+  margin-inline: auto;
+  border-block-end: 2px solid var(--notae-accent);
+  border-radius: 1px;
+}
+
+@media (hover: hover) {
+  .notae-theme :is(.notae-glass-segments, .notae-glass-button-group) > a:not([aria-current]):hover {
+    background: var(--notae-surface-muted);
+  }
+}
+
+.notae-theme .notae-glass-search-field {
+  display: flex;
+  align-items: center;
+  border-color: color-mix(in srgb, var(--notae-muted) 76%, var(--notae-surface-raised));
+  border-radius: 999px;
+  gap: 0.45rem;
+  padding-inline-start: 0.8rem;
+}
+
+.notae-glass-search-icon {
+  font-size: 1.1rem;
+  color: var(--notae-muted);
+}
+
+.notae-theme .notae-glass-search-field > input[type="search"] {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding-inline: 0.2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--notae-text);
+}
+
+.notae-theme .notae-glass-search-field > .notae-utility-submit {
+  flex: none;
+  min-block-size: 2.75rem;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.notae-theme :is(.notae-glass-segments, .notae-glass-button-group) > a:focus-visible,
+.notae-theme .notae-glass-search-field:focus-within {
+  outline: 2px solid var(--notae-accent);
+  outline-offset: 2px;
+}
+
+.notae-theme .notae-glass-search-field > input[type="search"]:focus {
+  outline: none;
+}
+
+.notae-theme .notae-glass-search-field > .notae-utility-submit:focus-visible {
+  outline: 2px solid var(--notae-heading-ink);
+  outline-offset: 2px;
+}
+
+.notae-theme .notae-flash.notice {
+  background: var(--notae-surface-raised);
+  border-color: var(--notae-glass-border);
+  border-inline-start: 3px solid var(--notae-accent);
+  border-radius: 0.95rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  color: var(--notae-text);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .notae-theme .notae-flash.notice {
+    background: var(--notae-glass-shine), var(--notae-glass-menu);
+    -webkit-backdrop-filter: var(--notae-glass-filter);
+    backdrop-filter: var(--notae-glass-filter);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .notae-topbar details[open] > :is(.notae-actions-panel, .notae-options-panel, .notae-comments-panel, .notae-db-inline-panel),
+  .notae-library-popover[open] > .notae-library-popover-panel,
+  .notae-flash-stack:has(.notae-flash.notice) {
+    animation: notae-glass-arrive calc(145ms * var(--notae-glass-amount)) ease-out;
+  }
+
+  @keyframes notae-glass-arrive {
+    from { opacity: 0; translate: 0 -4px; }
+    to { opacity: 1; translate: 0 0; }
   }
 }
 
@@ -24870,11 +25049,19 @@ main.notae-content.notae-admin-content {
 }
 
 .notae-glass-range {
+  --notae-range-fill: calc(var(--notae-glass-preview, var(--notae-glass-intensity, 55)) * 1%);
+  --notae-range-track: linear-gradient(to right, var(--notae-accent) var(--notae-range-fill),
+    var(--notae-surface-muted) var(--notae-range-fill));
   width: 100%;
   min-height: 2.75rem;
   margin: 0;
   accent-color: var(--notae-accent);
   cursor: pointer;
+}
+
+.notae-glass-range:dir(rtl) {
+  --notae-range-track: linear-gradient(to left, var(--notae-accent) var(--notae-range-fill),
+    var(--notae-surface-muted) var(--notae-range-fill));
 }
 
 @media not (forced-colors: active) {
@@ -24887,14 +25074,14 @@ main.notae-content.notae-admin-content {
     height: 0.42rem;
     border: 1px solid var(--notae-muted);
     border-radius: 999px;
-    background: var(--notae-surface-muted);
+    background: var(--notae-range-track);
   }
 
   .notae-glass-range::-moz-range-track {
     height: 0.42rem;
     border: 1px solid var(--notae-muted);
     border-radius: 999px;
-    background: var(--notae-surface-muted);
+    background: var(--notae-range-track);
   }
 
   .notae-glass-range::-webkit-slider-thumb {
@@ -24915,6 +25102,24 @@ main.notae-content.notae-admin-content {
     border-radius: 999px;
     background: var(--notae-glass-shine), var(--notae-glass-surface-control);
     box-shadow: 0 2px 6px rgb(0 0 0 / 20%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .notae-glass-range::-webkit-slider-thumb {
+    transition: scale 145ms ease-out;
+  }
+
+  .notae-glass-range::-moz-range-thumb {
+    transition: scale 145ms ease-out;
+  }
+
+  .notae-glass-range:active::-webkit-slider-thumb {
+    scale: calc(1 + 0.32 * var(--notae-glass-amount)) calc(1 + 0.1 * var(--notae-glass-amount));
+  }
+
+  .notae-glass-range:active::-moz-range-thumb {
+    scale: calc(1 + 0.32 * var(--notae-glass-amount)) calc(1 + 0.1 * var(--notae-glass-amount));
   }
 }
 
