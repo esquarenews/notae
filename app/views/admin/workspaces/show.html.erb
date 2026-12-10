@@ -1,5 +1,5 @@
 <% content_for :title, @workspace.name %>
-<% content_for :topbar_page_icon, "🏢" %>
+<% content_for :topbar_page_icon do %><%= notae_icon_svg(:workspace) %><% end %>
 <% content_for :topbar_privacy, "Platform" %>
 <% content_for :content_class, "notae-admin-content" %>
 <% content_for :topbar_actions do %>

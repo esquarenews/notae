@@ -48,7 +48,7 @@
               <button type="submit"
                       class="notae-db-row-hover-control"
                       title="Insert row below"
-                      aria-label="Insert row below">+</button>
+                      aria-label="Insert row below"><%= notae_icon_svg(:plus) %></button>
             </form>
           <% end %>
           <button type="button"
@@ -159,7 +159,7 @@
               <button type="submit"
                       class="notae-db-row-link-action is-create"
                       title="Create linked Nota"
-                      aria-label="Create linked Nota">+</button>
+                      aria-label="Create linked Nota"><%= notae_icon_svg(:plus) %></button>
             </form>
             <details class="notae-db-inline-details notae-db-row-link-chooser"
                      data-controller="lazy-panel"
@@ -167,7 +167,7 @@
                      data-lazy-panel-loading-text-value="Loading Nota picker..."
                      data-lazy-panel-error-text-value="Could not load Nota picker."
                      data-lazy-panel-focus-selector-value="[data-document-picker-target='searchInput']">
-              <summary class="notae-db-row-link-action is-choose" title="Choose linked Nota" aria-label="Choose linked Nota">🔗</summary>
+              <summary class="notae-db-row-link-action is-choose" title="Choose linked Nota" aria-label="Choose linked Nota"><%= notae_icon_svg(:link) %></summary>
               <div class="notae-db-inline-panel" data-lazy-panel-target="container"></div>
             </details>
           <% else %>

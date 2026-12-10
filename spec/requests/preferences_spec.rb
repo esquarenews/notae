@@ -12,6 +12,11 @@ RSpec.describe "Preferences", type: :request do
     expect(response).to have_http_status(:ok)
     expect(response.body).to include("Preferences")
     expect(response.body).to include("Appearance")
+    preferences = Nokogiri::HTML(response.body)
+    slider = preferences.at_css('input[type="range"][name="user[glass_intensity]"]')
+    expect(slider.attributes.values_at("min", "max", "value").map(&:value)).to eq(%w[0 100 55])
+    expect(preferences.at_css("label[for='#{slider['id']}']").text).to eq("Glass intensity")
+    expect(preferences.at_css('.notae-settings-nav [data-notae-icon="settings"] svg')).to be_present
     expect(response.body).to include("Language & Time")
     expect(response.body).to include("Desktop app")
     expect(response.body).to include("Privacy")
@@ -45,6 +50,7 @@ RSpec.describe "Preferences", type: :request do
           params: {
             user: {
               theme_preference: "dark",
+              glass_intensity: "73",
               start_week_preference: "sunday",
               date_format_preference: "full_date",
               auto_time_zone: "0",
@@ -61,6 +67,7 @@ RSpec.describe "Preferences", type: :request do
 
     user.reload
     expect(user.theme_preference).to eq("dark")
+    expect(user.glass_intensity).to eq(73)
     expect(user.start_week_on_monday).to be(false)
     expect(user.date_format_preference).to eq("full_date")
     expect(user.auto_time_zone).to be(false)
@@ -86,6 +93,27 @@ RSpec.describe "Preferences", type: :request do
     expect(response.media_type).to eq("text/vnd.turbo-stream.html")
     expect(response.body).to include('turbo-stream action="replace" target="settings_flash_messages"')
     expect(response.body).to include("Preferences updated.")
+  end
+
+  it "uses the saved glass intensity across the workspace and rejects invalid values" do
+    user = User.create!(email: "preferences-glass@example.com", password: "password123")
+    workspace = Workspace.create!(name: "Appearance", slug: "appearance")
+    Membership.create!(workspace:, user:, role: :owner)
+    sign_in user
+
+    preferences_path = workspace_preferences_path(workspace_slug: workspace.slug)
+    %w[0 100].each do |intensity|
+      patch preferences_path, params: { user: { glass_intensity: intensity } }
+      expect(flash[:alert]).to be_blank
+      get workspace_path(workspace.slug, show_home: 1)
+      expect(Nokogiri::HTML(response.body).at_css("body")["style"]).to eq("--notae-glass-intensity: #{intensity}")
+    end
+
+    %w[-1 101 54.5 invalid].each do |intensity|
+      patch preferences_path, params: { user: { glass_intensity: intensity } }
+      expect(flash[:alert]).to include("Glass intensity")
+      expect(user.reload.glass_intensity).to eq(100)
+    end
   end
 
   it "still updates preferences when legacy SMTP settings are incomplete" do

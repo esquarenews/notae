@@ -53,6 +53,7 @@
                                                      layout_global_analytics_enabled
                                                    end %>
   <body class="notae-theme <%= notae_theme_body_class %>"
+        <% if user_signed_in? %>style="--notae-glass-intensity: <%= current_user.glass_intensity %>"<% end %>
         data-controller="<%= [("pwa"), ("link-preferences" if user_signed_in?), ("analytics-tracker" if layout_analytics_enabled)].compact.join(" ") %>"
         data-pwa-authenticated-value="<%= user_signed_in? ? "true" : "false" %>"
         data-pwa-web-push-public-key-value="<%= notae_web_push_public_key %>"
@@ -83,9 +84,9 @@
           <% unless embedded_shell %>
             <header class="notae-topbar">
               <div class="notae-topbar-leading">
-                <button type="button" class="notae-mobile-toggle" data-action="shell#toggle" aria-label="Workspace navigation" aria-expanded="false">☰</button>
+                <button type="button" class="notae-mobile-toggle" data-action="shell#toggle" aria-label="Workspace navigation" aria-expanded="false"><%= notae_icon_svg(:menu) %></button>
                 <div class="notae-topbar-title">
-                  <span class="notae-topbar-page-icon"><%= content_for?(:topbar_page_icon) ? yield(:topbar_page_icon) : "📄" %></span>
+                  <span class="notae-topbar-page-icon"><%= content_for?(:topbar_page_icon) ? yield(:topbar_page_icon) : notae_icon_svg(:nota) %></span>
                   <span><%= content_for(:title) || "New page" %></span>
                   <span class="notae-topbar-privacy"><%= content_for?(:topbar_privacy) ? yield(:topbar_privacy) : "Private" %></span>
                 </div>

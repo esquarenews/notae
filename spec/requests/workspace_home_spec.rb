@@ -102,10 +102,9 @@ RSpec.describe "Workspace home", type: :request do
     expect(page_titles).to eq([ "Page 4 latest", "Page 3 newer", "Page 2 mid" ])
 
     database_titles = html.css(".notae-auth-card .notae-workspace-home-link-grid .notae-home-workspace-item strong").map { |node| node.text.squish }
-    normalized_database_titles = database_titles.map { |title| title.sub(/\A\S+\s+/, "") }
-    expect(normalized_database_titles).to include("DB 4 latest", "DB 3 newer", "DB 2 mid")
-    expect(normalized_database_titles).not_to include("DB 1 old")
-    expect(normalized_database_titles.count).to eq(3)
+    expect(database_titles).to include("DB 4 latest", "DB 3 newer", "DB 2 mid")
+    expect(database_titles).not_to include("DB 1 old")
+    expect(database_titles.count).to eq(3)
 
     hero_subtle_lines = html.css(".notae-workspace-home-hero .notae-page-subtle").map { |node| node.text.strip }
     expect(hero_subtle_lines).to eq([ "Workspace home" ])
@@ -304,10 +303,10 @@ RSpec.describe "Workspace home", type: :request do
     expect(calendar_timer.text.squish).to include("00:30:00")
   end
 
-  it "styles the notification bar and alert cards with the same exaggerated glass treatment" do
+  it "shares adjustable glass with the notification bar and its alerts" do
     stylesheet = Rails.root.join("app/assets/stylesheets/application.css").read
 
-    expect(stylesheet).to include("--notae-glass-surface: rgba(255, 255, 255, 0.012);")
+    expect(stylesheet).to include("--notae-glass-amount: calc(var(--notae-glass-preview, var(--notae-glass-intensity, 55)) / 100);")
     expect(stylesheet).to include(".notae-shell-status-bar {\n  position: fixed;")
     expect(stylesheet).to include(".notae-shell-status-bar.is-calendar-open {\n  width: min(32rem, calc(100vw - 2.5rem));\n}")
     expect(stylesheet).to include(".notae-shell-status-bar-clock-button {\n  appearance: none;")
@@ -316,8 +315,8 @@ RSpec.describe "Workspace home", type: :request do
     expect(stylesheet).to include(".notae-shell-status-bar-calendar[hidden] {\n  display: none;\n}")
     expect(stylesheet).to include(".notae-shell-status-bar-calendar-frame {\n  width: 100%;")
     expect(stylesheet).to include("  border: 1px solid var(--notae-glass-border);")
-    expect(stylesheet).to include("  background: var(--notae-glass-surface);")
-    expect(stylesheet).to include("  -webkit-backdrop-filter: blur(28px) saturate(1.18);")
+    expect(stylesheet).to include("  background: var(--notae-glass-shine), var(--notae-glass-surface);")
+    expect(stylesheet).to include("  -webkit-backdrop-filter: var(--notae-glass-filter);")
     expect(stylesheet).to include(".notae-shell-status-bar-item {\n  display: grid;")
     expect(stylesheet).to include(".notae-shell-status-bar-item[hidden] {\n  display: none;\n}")
     expect(stylesheet).to include("  background: var(--notae-glass-surface-soft);")
@@ -353,9 +352,8 @@ RSpec.describe "Workspace home", type: :request do
     expect(page_titles).not_to include("Budget tab")
 
     database_titles = html.css(".notae-auth-card .notae-workspace-home-link-grid .notae-home-workspace-item strong").map { |node| node.text.squish }
-    normalized_database_titles = database_titles.map { |title| title.sub(/\A\S+\s+/, "") }
-    expect(normalized_database_titles).to include("Standalone grid")
-    expect(normalized_database_titles).not_to include("Runbook grid")
+    expect(database_titles).to include("Standalone grid")
+    expect(database_titles).not_to include("Runbook grid")
 
     get workspace_sidebar_sections_path(workspace_slug: workspace.slug)
     expect(response).to have_http_status(:ok)
@@ -385,11 +383,10 @@ RSpec.describe "Workspace home", type: :request do
     html = Nokogiri::HTML(response.body)
     page_titles = html.css(".notae-workspace-page-grid .notae-workspace-page-card-text strong").map(&:text)
     database_titles = html.css(".notae-auth-card .notae-workspace-home-link-grid .notae-home-workspace-item strong").map { |node| node.text.squish }
-    normalized_database_titles = database_titles.map { |title| title.sub(/\A\S+\s+/, "") }
 
     expect(page_titles).to include("Standalone nota")
     expect(page_titles).not_to include("Grid shell page")
-    expect(normalized_database_titles).to include("Ops grid")
+    expect(database_titles).to include("Ops grid")
 
     get workspace_sidebar_sections_path(workspace_slug: workspace.slug)
     expect(response).to have_http_status(:ok)

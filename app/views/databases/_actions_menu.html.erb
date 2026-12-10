@@ -8,7 +8,7 @@
          data-lazy-panel-loading-text-value="Loading actions…"
          data-lazy-panel-error-text-value="Could not load actions."
          <%= "open" if params[:actions_menu].to_s == "open" %>>
-  <summary class="notae-db-toolbar-icon <%= "is-active" if params[:actions_menu].to_s == "open" %>" title="Actions">⚡</summary>
+  <summary class="notae-db-toolbar-icon <%= "is-active" if params[:actions_menu].to_s == "open" %>" title="Actions" aria-label="Actions"><%= notae_icon_svg(:actions) %></summary>
   <div class="notae-actions-panel <%= "is-page-locked" if database.locked? %>"
        data-shell-actions-panel
        data-actions-menu-target="panel"

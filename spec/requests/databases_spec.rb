@@ -728,7 +728,7 @@ RSpec.describe "Databases", type: :request do
     templates_panel_text = document.css(".notae-db-template-actions .notae-db-split-view-panel").first&.text.to_s
 
     expect(toolbar_label&.text.to_s).to include("Project tracker")
-    expect(toolbar_summaries).to include("Templates ▾", "Views ▾")
+    expect(toolbar_summaries).to include("Templates", "Views")
     expect(document.css(".notae-db-template-actions > form > button").map { |node| node.text.squish }).not_to include("Grid")
     expect(templates_panel_text).to include("Tasks")
     expect(templates_panel_text).to include("Project tracker")
@@ -3951,7 +3951,7 @@ RSpec.describe "Databases", type: :request do
 
     views_button = html.css(".notae-db-split-view-menu > summary").find { |node| node.text.squish.start_with?("Views") }
     expect(views_button["class"]).to include("is-active")
-    expect(views_button.at_css(".notae-db-split-view-caret")&.text).to eq("▾")
+    expect(views_button.at_css('.notae-db-split-view-caret[data-notae-icon="chevron_down"] svg')).to be_present
   end
 
   it "opens a graph split pane with visible numeric series and graph actions" do

@@ -35,7 +35,7 @@
                     url: database_path(view_params.merge(view_settings: "open")),
                     method: :patch,
                     class: "notae-db-settings-inline-form" do |form| %>
-        <span class="notae-db-settings-icon">⊞</span>
+        <%= notae_icon_svg(:grid, css_class: "notae-db-settings-icon") %>
         <%= form.text_field :name,
                             value: database.name,
                             class: "notae-options-input",
@@ -45,7 +45,7 @@
       <% end %>
     <% else %>
       <div class="notae-db-settings-readonly-line">
-        <span class="notae-db-settings-icon">⊞</span>
+        <%= notae_icon_svg(:grid, css_class: "notae-db-settings-icon") %>
         <span><%= database.name %></span>
       </div>
     <% end %>
@@ -77,7 +77,7 @@
 
   <details class="notae-db-settings-submenu">
     <summary class="notae-db-settings-row-button">
-      <span><span class="notae-db-settings-icon">⊞</span> Layout</span>
+      <span><%= notae_icon_svg(:grid, css_class: "notae-db-settings-icon") %> Layout</span>
       <span class="notae-db-settings-meta"><%= current_view.view_type.titleize %></span>
     </summary>
     <div class="notae-db-settings-subpanel">
@@ -117,7 +117,7 @@
 
   <details class="notae-db-settings-submenu" <%= "open" if params[:view_settings_section].to_s == "visibility" %>>
     <summary class="notae-db-settings-row-button">
-      <span><span class="notae-db-settings-icon">◌</span> Property visibility</span>
+      <span><%= notae_icon_svg(:visibility, css_class: "notae-db-settings-icon") %> Property visibility</span>
       <span class="notae-db-settings-meta"><%= @visible_db_properties.size %></span>
     </summary>
     <div class="notae-db-settings-subpanel">
@@ -150,7 +150,7 @@
 
   <details class="notae-db-settings-submenu">
     <summary class="notae-db-settings-row-button">
-      <span><span class="notae-db-settings-icon">⌕</span> Filter</span>
+      <span><%= notae_icon_svg(:filter, css_class: "notae-db-settings-icon") %> Filter</span>
       <span class="notae-db-settings-meta"><%= @filter_property.present? ? @filter_property.name : "None" %></span>
     </summary>
     <div class="notae-db-settings-subpanel">
@@ -188,7 +188,7 @@
 
   <details class="notae-db-settings-submenu">
     <summary class="notae-db-settings-row-button">
-      <span><span class="notae-db-settings-icon">↕</span> Sort</span>
+      <span><%= notae_icon_svg(:sort, css_class: "notae-db-settings-icon") %> Sort</span>
       <span class="notae-db-settings-meta"><%= @sort_by_name ? "Name" : (@sort_property.present? ? @sort_property.name : "None") %></span>
     </summary>
     <div class="notae-db-settings-subpanel">
@@ -224,7 +224,7 @@
   </details>
 
   <div class="notae-db-settings-row-button is-disabled">
-    <span><span class="notae-db-settings-icon">☷</span> Group</span>
+    <span><%= notae_icon_svg(:list, css_class: "notae-db-settings-icon") %> Group</span>
   </div>
 
   <details class="notae-db-settings-submenu">
@@ -267,7 +267,7 @@
           class="notae-db-settings-row-button"
           data-action="click->copy-text#copy"
           data-copy-text-value="<%= database_url(view_params.except(:view_settings, :actions_menu, :options_menu, :split_panel, :split_page_id, :split_source, :split_row_id, :task_row_id)) %>">
-    <span><span class="notae-db-settings-icon">🔗</span> Copy link to view</span>
+    <span><%= notae_icon_svg(:link, css_class: "notae-db-settings-icon") %> Copy link to view</span>
     <span class="notae-db-settings-meta" data-copy-text-feedback>Copy</span>
   </button>
 </section>
@@ -281,17 +281,17 @@
   </div>
 
   <div class="notae-db-settings-row-button is-disabled">
-    <span><span class="notae-db-settings-icon">☷</span> Edit properties</span>
+    <span><%= notae_icon_svg(:list, css_class: "notae-db-settings-icon") %> Edit properties</span>
     <span class="notae-db-settings-meta">Coming soon</span>
   </div>
 
   <div class="notae-db-settings-row-button is-disabled">
-    <span><span class="notae-db-settings-icon">…</span> More settings</span>
+    <span><%= notae_icon_svg(:more, css_class: "notae-db-settings-icon") %> More settings</span>
     <span class="notae-db-settings-meta">Coming soon</span>
   </div>
 
   <div class="notae-db-settings-row-button is-disabled">
-    <span><span class="notae-db-settings-icon">⎘</span> Manage data sources</span>
+    <span><%= notae_icon_svg(:copy, css_class: "notae-db-settings-icon") %> Manage data sources</span>
     <span class="notae-db-settings-meta">Coming soon</span>
   </div>
 </section>
@@ -306,13 +306,13 @@
                     class: "notae-db-settings-inline-form" do |form| %>
         <%= form.hidden_field :locked, value: (!database.locked?).to_s %>
         <button type="submit" class="notae-db-settings-row-button">
-          <span><span class="notae-db-settings-icon"><%= database.locked? ? "🔓" : "🔒" %></span> <%= database.locked? ? "Unlock grid" : "Lock grid" %></span>
+          <span><%= notae_icon_svg(database.locked? ? :unlock : :lock, css_class: "notae-db-settings-icon") %> <%= database.locked? ? "Unlock grid" : "Lock grid" %></span>
           <span class="notae-actions-switch <%= "is-on" if database.locked? %>"><span></span></span>
         </button>
       <% end %>
     <% else %>
       <button type="button" class="notae-db-settings-row-button" disabled>
-        <span><span class="notae-db-settings-icon">🔒</span> Lock grid</span>
+        <span><%= notae_icon_svg(:lock, css_class: "notae-db-settings-icon") %> Lock grid</span>
       </button>
     <% end %>
   </div>

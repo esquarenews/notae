@@ -20663,36 +20663,35 @@ body.notae-theme-dark .notae-kalendarium-timezone-grid {
   }
 }
 
-/* Executive Atelier UI polish pass */
+/* Workspace palette and adjustable glass */
 
 :root {
-  --notae-bg: #f8f9fa;
-  --notae-bg-soft: #edf2f4;
-  --notae-surface: #f1f4f6;
+  --notae-bg: #f6f8f6;
+  --notae-bg-soft: #e8f1ed;
+  --notae-surface: #f0f6f2;
   --notae-surface-raised: #ffffff;
-  --notae-surface-muted: #eef3f5;
+  --notae-surface-muted: #eaf2ee;
   --notae-panel-bg: rgba(255, 255, 255, 0.76);
   --notae-panel-muted: rgba(243, 246, 248, 0.94);
   --notae-panel-elevated: rgba(255, 255, 255, 0.9);
-  --notae-border: rgba(78, 96, 115, 0.14);
-  --notae-border-muted: rgba(78, 96, 115, 0.12);
-  --notae-text: #2b3437;
-  --notae-heading-ink: #1f292d;
-  --notae-muted: #66757f;
-  --notae-text-strong: rgba(31, 41, 45, 0.96);
-  --notae-text-default: rgba(43, 52, 55, 0.88);
-  --notae-text-muted: rgba(88, 103, 112, 0.82);
-  --notae-text-soft: rgba(102, 117, 127, 0.68);
-  --notae-text-subtle: rgba(102, 117, 127, 0.72);
-  --notae-accent: #4e6073;
-  --notae-accent-strong: #384857;
-  --notae-accent-soft: rgba(78, 96, 115, 0.14);
-  --notae-glass-surface: rgba(255, 255, 255, 0.012);
-  --notae-glass-surface-soft: rgba(255, 255, 255, 0.006);
-  --notae-glass-surface-control: rgba(255, 255, 255, 0.008);
-  --notae-glass-border: rgba(78, 96, 115, 0.09);
-  --notae-glass-border-soft: rgba(78, 96, 115, 0.06);
-  --notae-glass-highlight: rgba(255, 255, 255, 0.22);
+  --notae-border: rgba(45, 101, 88, 0.16);
+  --notae-border-muted: rgba(45, 101, 88, 0.13);
+  --notae-text: #243630;
+  --notae-heading-ink: #132d27;
+  --notae-muted: #4f675d;
+  --notae-text-strong: rgba(19, 45, 39, 0.96);
+  --notae-text-default: rgba(36, 54, 48, 0.92);
+  --notae-text-muted: rgba(54, 79, 70, 0.9);
+  --notae-text-soft: rgba(57, 82, 73, 0.8);
+  --notae-text-subtle: rgba(57, 82, 73, 0.84);
+  --notae-accent: #167565;
+  --notae-accent-strong: #0b594c;
+  --notae-accent-soft: rgba(45, 101, 88, 0.16);
+  --notae-glass-tint: #b2e5d7;
+  --notae-glass-rim: #ffffff;
+  --notae-glass-transmission: 34%;
+  --notae-ambient-near: #8cd4c1;
+  --notae-ambient-far: #ddc6a5;
   --notae-shadow-soft: 0 16px 36px rgba(44, 57, 68, 0.08);
   --notae-shadow-card: 0 22px 48px rgba(43, 52, 55, 0.1);
   --notae-shadow-float: 0 32px 72px rgba(36, 47, 58, 0.16);
@@ -20702,11 +20701,11 @@ body.notae-theme-dark .notae-kalendarium-timezone-grid {
 }
 
 body.notae-theme-dark {
-  --notae-bg: #10171b;
-  --notae-bg-soft: #162026;
-  --notae-surface: #182229;
-  --notae-surface-raised: #1d2830;
-  --notae-surface-muted: #141d23;
+  --notae-bg: #111c1e;
+  --notae-bg-soft: #152527;
+  --notae-surface: #1a292b;
+  --notae-surface-raised: #203235;
+  --notae-surface-muted: #142426;
   --notae-panel-bg: rgba(29, 40, 48, 0.8);
   --notae-panel-muted: rgba(24, 34, 41, 0.94);
   --notae-panel-elevated: rgba(31, 43, 51, 0.92);
@@ -20720,15 +20719,14 @@ body.notae-theme-dark {
   --notae-text-muted: rgba(188, 201, 210, 0.8);
   --notae-text-soft: rgba(156, 173, 183, 0.72);
   --notae-text-subtle: rgba(156, 173, 183, 0.78);
-  --notae-accent: #9fb5c7;
-  --notae-accent-strong: #d6e2eb;
-  --notae-accent-soft: rgba(159, 181, 199, 0.16);
-  --notae-glass-surface: rgba(16, 23, 29, 0.08);
-  --notae-glass-surface-soft: rgba(16, 23, 29, 0.045);
-  --notae-glass-surface-control: rgba(16, 23, 29, 0.058);
-  --notae-glass-border: rgba(170, 190, 205, 0.16);
-  --notae-glass-border-soft: rgba(170, 190, 205, 0.11);
-  --notae-glass-highlight: rgba(255, 255, 255, 0.09);
+  --notae-accent: #92d9c5;
+  --notae-accent-strong: #c6f1e2;
+  --notae-accent-soft: rgba(146, 217, 197, 0.16);
+  --notae-glass-tint: #347a6d;
+  --notae-glass-rim: #a1e8d0;
+  --notae-glass-transmission: 23%;
+  --notae-ambient-near: #1c7463;
+  --notae-ambient-far: #6d6650;
     --notae-shadow-soft: 0 18px 42px rgba(4, 8, 12, 0.28);
   --notae-shadow-card: 0 24px 56px rgba(2, 6, 10, 0.36);
   --notae-shadow-float: 0 36px 80px rgba(2, 6, 10, 0.44);
@@ -20736,11 +20734,11 @@ body.notae-theme-dark {
 
 @media (prefers-color-scheme: dark) {
   body.notae-theme-system {
-    --notae-bg: #10171b;
-    --notae-bg-soft: #162026;
-    --notae-surface: #182229;
-    --notae-surface-raised: #1d2830;
-    --notae-surface-muted: #141d23;
+    --notae-bg: #111c1e;
+    --notae-bg-soft: #152527;
+    --notae-surface: #1a292b;
+    --notae-surface-raised: #203235;
+    --notae-surface-muted: #142426;
     --notae-panel-bg: rgba(29, 40, 48, 0.8);
     --notae-panel-muted: rgba(24, 34, 41, 0.94);
     --notae-panel-elevated: rgba(31, 43, 51, 0.92);
@@ -20754,15 +20752,14 @@ body.notae-theme-dark {
     --notae-text-muted: rgba(188, 201, 210, 0.8);
     --notae-text-soft: rgba(156, 173, 183, 0.72);
     --notae-text-subtle: rgba(156, 173, 183, 0.78);
-    --notae-accent: #9fb5c7;
-    --notae-accent-strong: #d6e2eb;
-    --notae-accent-soft: rgba(159, 181, 199, 0.16);
-    --notae-glass-surface: rgba(16, 23, 29, 0.08);
-    --notae-glass-surface-soft: rgba(16, 23, 29, 0.045);
-    --notae-glass-surface-control: rgba(16, 23, 29, 0.058);
-    --notae-glass-border: rgba(170, 190, 205, 0.16);
-    --notae-glass-border-soft: rgba(170, 190, 205, 0.11);
-    --notae-glass-highlight: rgba(255, 255, 255, 0.09);
+    --notae-accent: #92d9c5;
+    --notae-accent-strong: #c6f1e2;
+    --notae-accent-soft: rgba(146, 217, 197, 0.16);
+    --notae-glass-tint: #347a6d;
+    --notae-glass-rim: #a1e8d0;
+    --notae-glass-transmission: 23%;
+    --notae-ambient-near: #1c7463;
+    --notae-ambient-far: #6d6650;
   --notae-shadow-soft: 0 18px 42px rgba(4, 8, 12, 0.28);
     --notae-shadow-card: 0 24px 56px rgba(2, 6, 10, 0.36);
     --notae-shadow-float: 0 36px 80px rgba(2, 6, 10, 0.44);
@@ -20770,11 +20767,31 @@ body.notae-theme-dark {
 }
 
 body.notae-theme {
-  background:
-    radial-gradient(circle at top left, rgba(153, 188, 213, 0.12), transparent 26%),
-    radial-gradient(circle at top right, rgba(78, 96, 115, 0.08), transparent 24%),
-    linear-gradient(180deg, var(--notae-bg-soft) 0%, var(--notae-bg) 28%, var(--notae-bg) 100%);
+  --notae-glass-amount: calc(var(--notae-glass-preview, var(--notae-glass-intensity, 55)) / 100);
+  --notae-glass-filter: blur(calc(24px * var(--notae-glass-amount))) saturate(calc(1 + 0.32 * var(--notae-glass-amount)));
+  --notae-glass-surface: color-mix(in srgb, var(--notae-surface-raised) calc(100% - var(--notae-glass-transmission) * var(--notae-glass-amount)), transparent);
+  --notae-glass-menu: color-mix(in srgb, var(--notae-surface-raised) calc(100% - 14% * var(--notae-glass-amount)), transparent);
+  --notae-glass-surface-soft: color-mix(in srgb, var(--notae-surface) 90%, var(--notae-glass-tint));
+  --notae-glass-surface-control: color-mix(in srgb, var(--notae-surface-raised) calc(100% - 32% * var(--notae-glass-amount)), var(--notae-glass-tint));
+  --notae-glass-highlight: color-mix(in srgb, var(--notae-glass-rim) calc(52% * var(--notae-glass-amount)), transparent);
+  --notae-glass-border: color-mix(in srgb, var(--notae-border) calc(100% - 58% * var(--notae-glass-amount)), var(--notae-glass-rim));
+  --notae-glass-border-soft: var(--notae-border-muted);
+  --notae-glass-shine: linear-gradient(126deg, var(--notae-glass-highlight), transparent 67%);
+
+  background: var(--notae-bg);
+  background-image:
+    radial-gradient(ellipse at 12% -12%, color-mix(in srgb, var(--notae-ambient-near) calc(82% * var(--notae-glass-amount)), transparent), transparent 57%),
+    radial-gradient(ellipse at 90% 4%, color-mix(in srgb, var(--notae-ambient-far) calc(54% * var(--notae-glass-amount)), transparent), transparent 50%),
+    linear-gradient(var(--notae-bg-soft), var(--notae-bg) 67%);
   color: var(--notae-text-default);
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  body.notae-theme {
+    --notae-glass-amount: 0;
+    --notae-glass-filter: none;
+    background-image: none;
+  }
 }
 
 .notae-shell {
@@ -20789,8 +20806,7 @@ body.notae-theme {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--notae-accent) 8%, transparent), transparent 28%),
-    radial-gradient(circle at 100% 12%, color-mix(in srgb, var(--notae-accent) 7%, transparent), transparent 30%);
+    radial-gradient(circle at 20% 0%, color-mix(in srgb, var(--notae-accent) calc(12% * var(--notae-glass-amount)), transparent), transparent 36%);
   pointer-events: none;
   z-index: 0;
 }
@@ -20845,7 +20861,6 @@ body.notae-theme {
   border-color: var(--notae-border-muted);
   background: var(--notae-panel-elevated);
   box-shadow: var(--notae-shadow-card);
-  backdrop-filter: blur(18px);
 }
 
 .notae-chip-button,
@@ -20884,8 +20899,8 @@ body.notae-theme {
   margin: 0;
   border: 1px solid var(--notae-border-muted);
   border-radius: var(--notae-radius-button);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--notae-panel-elevated) 96%, white 4%), color-mix(in srgb, var(--notae-panel-muted) 92%, transparent));
+  background: var(--notae-surface-raised);
+  background: var(--notae-glass-shine), var(--notae-glass-surface-control);
   color: var(--notae-text-strong);
   font-family: inherit;
   font-size: 0.75rem;
@@ -20896,7 +20911,7 @@ body.notae-theme {
   text-decoration: none;
   box-shadow:
     0 10px 24px rgba(43, 52, 55, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.76);
+    inset 0 1px 0 var(--notae-glass-highlight);
 }
 
 .notae-chip-button:hover,
@@ -21059,8 +21074,8 @@ body.notae-theme-system .notae-account-delete-button {
   margin: 0;
   border: 1px solid var(--notae-border-muted);
   border-radius: var(--notae-radius-button);
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--notae-panel-elevated) 96%, white 4%), color-mix(in srgb, var(--notae-panel-muted) 92%, transparent));
+  background: var(--notae-surface-raised);
+  background: var(--notae-glass-shine), var(--notae-glass-surface-control);
   color: var(--notae-text-strong);
   font-family: inherit;
   font-size: 0.75rem;
@@ -21070,7 +21085,7 @@ body.notae-theme-system .notae-account-delete-button {
   cursor: pointer;
   box-shadow:
     0 10px 24px rgba(43, 52, 55, 0.07),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    inset 0 1px 0 var(--notae-glass-highlight);
 }
 
 .notae-inline-icon-button,
@@ -21132,7 +21147,7 @@ body.notae-theme-system .notae-account-delete-button {
   border-color: color-mix(in srgb, var(--notae-accent) 34%, transparent);
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--notae-accent-soft) 86%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    inset 0 1px 0 var(--notae-glass-highlight);
 }
 
 .notae-sidebar {
@@ -21142,7 +21157,6 @@ body.notae-theme-system .notae-account-delete-button {
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.42);
   padding: 1rem 0.72rem 1rem;
   gap: 1rem;
-  backdrop-filter: blur(18px);
 }
 
 .notae-sidebar-main,
@@ -21248,12 +21262,10 @@ body.notae-theme-system .notae-account-delete-button {
   top: 0.9rem;
   z-index: 240;
   isolation: isolate;
-  background: var(--notae-glass-surface);
+  background: var(--notae-surface-raised);
   box-shadow:
     0 10px 22px rgba(15, 23, 42, 0.025),
     inset 0 1px 0 var(--notae-glass-highlight);
-  -webkit-backdrop-filter: blur(28px) saturate(1.18);
-  backdrop-filter: blur(28px) saturate(1.18);
 }
 
 .notae-topbar-title {
@@ -21310,12 +21322,11 @@ body.notae-theme-system .notae-account-delete-button {
   padding: 0.98rem 1.02rem;
   border: 1px solid var(--notae-glass-border);
   border-radius: 1.2rem;
-  background: var(--notae-glass-surface);
+  background: var(--notae-surface-raised);
   box-shadow:
     0 10px 22px rgba(15, 23, 42, 0.025),
     inset 0 1px 0 var(--notae-glass-highlight);
-  -webkit-backdrop-filter: blur(28px) saturate(1.18);
-  backdrop-filter: blur(28px) saturate(1.18);
+
   z-index: 135;
 }
 
@@ -21549,7 +21560,6 @@ body.notae-theme-system .notae-account-delete-button {
   box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.36);
   padding: 1rem 0.86rem 0.92rem;
   gap: 0.66rem;
-  backdrop-filter: blur(18px);
 }
 
 .notae-ai-head {
@@ -22088,7 +22098,6 @@ body.notae-pwa-is-offline form:not([method='get']) button:not([type]),
     border-radius: 1.35rem;
     background: color-mix(in srgb, var(--notae-panel-elevated) 90%, transparent);
     box-shadow: var(--notae-shadow-float);
-    backdrop-filter: blur(24px);
   }
 
   .notae-mobile-tabbar-link {
@@ -22143,7 +22152,6 @@ body.notae-pwa-is-offline form:not([method='get']) button:not([type]),
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.2rem);
     background: color-mix(in srgb, var(--notae-panel-elevated) 94%, transparent);
     box-shadow: 0 28px 68px rgba(17, 24, 28, 0.24);
-    backdrop-filter: blur(24px);
   }
 
   .notae-shell.is-mobile-viewport .notae-topbar {
@@ -22363,12 +22371,12 @@ body.notae-pwa-is-standalone .notae-pwa-install-card-ios {
   background: color-mix(in srgb, var(--notae-accent-soft) 50%, var(--notae-panel-elevated));
 }
 
-/* Executive Atelier consistency refinement pass */
+/* Opaque panels and shared control spacing */
 
 .notae-sidebar,
 .notae-ai-rail,
 .notae-mobile-tabbar {
-  background: color-mix(in srgb, var(--notae-panel-elevated) 82%, transparent);
+  background: var(--notae-surface);
 }
 
 .notae-auth-card,
@@ -22639,7 +22647,6 @@ body.notae-pwa-is-standalone .notae-pwa-install-card-ios {
   border-radius: 1.35rem;
   padding: 1rem;
   box-shadow: var(--notae-shadow-card);
-  backdrop-filter: blur(18px);
 }
 
 .notae-epistularium-pane > h2,
@@ -22659,9 +22666,8 @@ body.notae-pwa-is-standalone .notae-pwa-install-card-ios {
 .notae-settings-shell {
   border-radius: 1.45rem;
   border-color: color-mix(in srgb, var(--notae-border-muted) 92%, transparent);
-  background: color-mix(in srgb, var(--notae-panel-elevated) 86%, transparent);
+  background: var(--notae-surface);
   box-shadow: var(--notae-shadow-card);
-  backdrop-filter: blur(22px);
 }
 
 .notae-settings-nav {
@@ -24774,5 +24780,180 @@ main.notae-content.notae-admin-content {
 @media (pointer: coarse), (max-width: 640px) {
   .notae-home-task-form :is(select, button) {
     min-block-size: 2.75rem;
+  }
+}
+
+/* Share the same optics on floating controls while keeping reading surfaces opaque. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .notae-topbar,
+  .notae-shell-status-bar,
+  .notae-shell .notae-mobile-tabbar {
+    background: var(--notae-glass-shine), var(--notae-glass-surface);
+    -webkit-backdrop-filter: var(--notae-glass-filter);
+    backdrop-filter: var(--notae-glass-filter);
+  }
+
+  body.notae-theme .notae-shell :is(.notae-create-menu, .notae-options-panel, .notae-actions-panel,
+    .notae-comments-panel, .notae-db-inline-panel, .notae-db-settings-panel,
+    .notae-page-header-panel, .notae-block-menu-panel, .notae-modal-panel) {
+    background: var(--notae-glass-shine), var(--notae-glass-menu);
+    -webkit-backdrop-filter: var(--notae-glass-filter);
+    backdrop-filter: var(--notae-glass-filter);
+  }
+}
+
+.notae-theme .notae-sidebar {
+  background: color-mix(in srgb, var(--notae-surface) 92%, var(--notae-glass-tint));
+}
+
+.notae-theme :is(.notae-settings-nav, .notae-settings-content, .notae-db-board-column) {
+  background: var(--notae-surface);
+  backdrop-filter: none;
+}
+
+.notae-theme :is(.notae-sidebar-link, .notae-settings-nav-item).active {
+  background: var(--notae-glass-shine), var(--notae-accent-soft);
+  border-color: color-mix(in srgb, var(--notae-accent) 25%, var(--notae-border-muted));
+  box-shadow: inset 3px 0 0 var(--notae-accent);
+  color: var(--notae-text-strong);
+}
+
+.notae-theme .notae-topbar-page-icon {
+  background: var(--notae-glass-shine), var(--notae-accent-soft);
+  color: var(--notae-accent-strong);
+}
+
+.notae-theme :is(.notae-sidebar-link, .notae-settings-nav-item, .notae-chip-button,
+  .notae-inline-icon-button, .notae-db-toolbar-icon, .notae-comments-trigger):focus-visible,
+.notae-glass-range:focus-visible {
+  outline: 2px solid var(--notae-accent);
+  outline-offset: 3px;
+}
+
+:where(.notae-icon-svg) {
+  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.125em;
+}
+
+.notae-icon-svg > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.notae-icon-svg.notae-db-split-view-caret,
+.notae-icon-svg.notae-sidebar-section-chevron {
+  width: 0.68rem;
+  height: 0.68rem;
+}
+
+.notae-theme .notae-actions-trigger-icon {
+  color: var(--notae-accent-strong);
+}
+
+.notae-theme :is(.notae-inline-icon-button, .notae-comments-trigger, .notae-db-toolbar-icon,
+  .notae-actions-trigger, .notae-sidebar-dock-toggle) > .notae-icon-svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+:is(.notae-favorite-toggle.is-favorited, .notae-library-row-favorite,
+  .notae-library-card-favorite) [data-notae-icon="favorite"] > svg {
+  fill: currentColor;
+}
+
+.notae-glass-preference {
+  display: grid;
+  grid-template-columns: minmax(7rem, 12rem) 3ch auto;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.notae-glass-preference output {
+  color: var(--notae-text-strong);
+  font-size: 0.78rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.notae-glass-range {
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  accent-color: var(--notae-accent);
+  cursor: pointer;
+}
+
+@media not (forced-colors: active) {
+  .notae-glass-range {
+    appearance: none;
+    background: transparent;
+  }
+
+  .notae-glass-range::-webkit-slider-runnable-track {
+    height: 0.42rem;
+    border: 1px solid var(--notae-muted);
+    border-radius: 999px;
+    background: var(--notae-accent-soft);
+  }
+
+  .notae-glass-range::-moz-range-track {
+    height: 0.42rem;
+    border: 1px solid var(--notae-muted);
+    border-radius: 999px;
+    background: var(--notae-accent-soft);
+  }
+
+  .notae-glass-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.6rem;
+    height: 1.16rem;
+    margin-top: -0.44rem;
+    border: 1px solid var(--notae-accent-strong);
+    border-radius: 999px;
+    background: var(--notae-glass-shine), var(--notae-glass-surface-control);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--notae-accent-strong) 24%, transparent);
+  }
+
+  .notae-glass-range::-moz-range-thumb {
+    width: 1.6rem;
+    height: 1.16rem;
+    border: 1px solid var(--notae-accent-strong);
+    border-radius: 999px;
+    background: var(--notae-glass-shine), var(--notae-glass-surface-control);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--notae-accent-strong) 24%, transparent);
+  }
+}
+
+@media (max-width: 1100px) {
+  .notae-pref-row--glass {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notae-glass-preference {
+    grid-template-columns: minmax(0, 12rem) 3ch auto;
+    justify-content: start;
+  }
+}
+
+.notae-shell.is-mobile-viewport .notae-topbar-templates [data-notae-icon="templates"] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notae-theme :is(.notae-chip-button, .notae-inline-icon-button, .notae-db-toolbar-icon,
+    .notae-comments-trigger, .notae-sidebar-link, .notae-settings-nav-item) {
+    transition: none;
+  }
+
+  .notae-theme :is(.notae-chip-button, .notae-inline-icon-button, .notae-db-toolbar-icon,
+    .notae-comments-trigger):hover {
+    transform: none;
   }
 }

@@ -7,6 +7,8 @@ export default class extends Controller {
     "autoTimeZoneValue",
     "timeZoneSelect",
     "themeSelect",
+    "glassRange",
+    "glassValue",
     "openLinksToggle"
   ]
 
@@ -19,6 +21,24 @@ export default class extends Controller {
 
   handleThemeChange() {
     this.applyThemeClass(this.currentThemePreference())
+  }
+
+  previewGlassIntensity() {
+    const intensity = this.glassRangeTarget.value
+    document.body.style.setProperty("--notae-glass-preview", intensity)
+    this.updateGlassValue(intensity)
+  }
+
+  resetGlassPreview() {
+    document.body.style.removeProperty("--notae-glass-preview")
+    this.glassRangeTarget.value = this.glassRangeTarget.defaultValue
+    this.updateGlassValue(this.glassRangeTarget.value)
+  }
+
+  updateGlassValue(intensity) {
+    const percentage = `${intensity}%`
+    this.glassRangeTarget.setAttribute("aria-valuetext", percentage)
+    this.glassValueTarget.textContent = percentage
   }
 
   handleAutoTimeZoneChange() {

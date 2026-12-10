@@ -163,7 +163,7 @@ class LibrariesController < ApplicationController
           record_id: page.id,
           kind: page.tab_child? ? "tab" : (meeting ? "meeting" : "page"),
           title: page.tab_child? ? page.tab_reference_title : page.title,
-          icon: page.icon.presence || (meeting ? "🗒️" : "📄"),
+          icon: page.icon,
           created_by: creator_email,
           created_time: page.created_at,
           last_edited_by: creator_email,
@@ -188,7 +188,7 @@ class LibrariesController < ApplicationController
           record_id: database.id,
           kind: database.tab_child? ? "grid_tab" : "database",
           title: database.tab_child? ? database.tab_reference_title : database.name,
-          icon: database.icon.presence || "🗃️",
+          icon: database.icon,
           created_by: database.created_by&.email || creator_email,
           created_time: database.created_at,
           last_edited_by: database.created_by&.email || creator_email,
@@ -679,10 +679,10 @@ class LibrariesController < ApplicationController
 
   def library_row_icon_for(record_type, kind, value)
     return value if value.present?
-    return "🗃️" if record_type == "Database"
-    return "🗒️" if kind == "meeting"
+    return :grid if record_type == "Database"
+    return :meeting if kind == "meeting"
 
-    "📄"
+    :nota
   end
 
   def library_row_path_for(record_type, workspace_slug, record_id)

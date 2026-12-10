@@ -19,7 +19,7 @@
     <button type="button"
             class="notae-sidebar-dock-toggle"
             data-action="click->shell#toggleSidebarCollapse"
-            aria-label="Expand sidebar">☰</button>
+            aria-label="Expand sidebar"><%= notae_icon_svg(:sidebar) %></button>
     <nav class="notae-sidebar-dock-icons" aria-label="Sidebar quick links">
       <%= link_to sidebar_home_path,
                   class: notae_sidebar_link_classes(sidebar_home_path, active: false).sub("notae-sidebar-link", "notae-sidebar-dock-link"),
@@ -90,9 +90,10 @@
           <button type="button"
                   class="notae-icon-link"
                   title="Create new"
+                  aria-label="Create new"
                   aria-haspopup="true"
                   data-shell-create-toggle
-                  data-action="click->shell#toggleCreateMenu">＋</button>
+                  data-action="click->shell#toggleCreateMenu"><%= notae_icon_svg(:plus) %></button>
           <div class="notae-create-menu is-hidden" data-shell-target="createMenu" data-action="click->shell#noop">
             <ul class="notae-create-menu-list">
               <% if can_create_page %>
@@ -195,8 +196,8 @@
               class="notae-sidebar-collapse-toggle"
               data-action="click->shell#toggleSidebarCollapse"
               aria-label="Minimize sidebar"
-              title="Minimize sidebar">◂</button>
-      <button type="button" class="notae-sidebar-close" data-action="click->shell#close" aria-label="Close sidebar">✕</button>
+              title="Minimize sidebar"><%= notae_icon_svg(:sidebar) %></button>
+      <button type="button" class="notae-sidebar-close" data-action="click->shell#close" aria-label="Close sidebar"><%= notae_icon_svg(:close_small) %></button>
     </div>
   </div>
 
@@ -311,7 +312,7 @@
         <button type="button"
                 class="notae-inline-icon-button"
                 data-action="click->shell#closeWorkspaceDialog"
-                aria-label="Close create workspace dialog">✕</button>
+                aria-label="Close create workspace dialog"><%= notae_icon_svg(:close_small) %></button>
       </div>
       <p class="notae-pref-description">Start a new workspace and become its owner.</p>
       <%= form_with model: Workspace.new, url: workspaces_path, class: "notae-workspace-modal-form" do |form| %>

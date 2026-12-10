@@ -87,7 +87,7 @@
                   params: { block_command: { command: "add_block_above" } },
                   form_class: "notae-block-menu-inline-form",
                   class: "notae-block-menu-item" do %>
-      <span class="notae-menu-item-icon">↑</span>
+      <%= notae_icon_svg(:arrow_up, css_class: "notae-menu-item-icon") %>
       <span class="notae-menu-item-label">Add block above</span>
     <% end %>
     <%= button_to command_page_block_path(block_route_params),
@@ -95,15 +95,15 @@
                   params: { block_command: { command: "add_block_below" } },
                   form_class: "notae-block-menu-inline-form",
                   class: "notae-block-menu-item" do %>
-      <span class="notae-menu-item-icon">↓</span>
+      <%= notae_icon_svg(:arrow_down, css_class: "notae-menu-item-icon") %>
       <span class="notae-menu-item-label">Add block below</span>
     <% end %>
     <button type="button" class="notae-block-menu-item" data-action="block-tools#indent">
-      <span class="notae-menu-item-icon">→</span>
+      <%= notae_icon_svg(:arrow_right, css_class: "notae-menu-item-icon") %>
       <span class="notae-menu-item-label">Indent</span>
     </button>
     <button type="button" class="notae-block-menu-item" data-action="block-tools#outdent">
-      <span class="notae-menu-item-icon">←</span>
+      <%= notae_icon_svg(:arrow_left, css_class: "notae-menu-item-icon") %>
       <span class="notae-menu-item-label">Outdent</span>
     </button>
     <button type="button" class="notae-block-menu-item" data-action="block-tools#copyLink">
@@ -180,7 +180,7 @@
         <%= button_tag type: "button",
                        class: "notae-block-menu-item",
                        data: { action: "block-tools#togglePicker" } do %>
-          <span class="notae-menu-item-icon">🔗</span>
+          <%= notae_icon_svg(:link, css_class: "notae-menu-item-icon") %>
           <span class="notae-menu-item-label">Link existing Nota</span>
         <% end %>
       <% end %>
@@ -208,7 +208,7 @@
                     params: { block_command: { command: "create_linked_grid" } },
                     form_class: "notae-block-menu-inline-form",
                     class: "notae-block-menu-item" do %>
-        <span class="notae-menu-item-icon">⊞</span>
+        <%= notae_icon_svg(:grid, css_class: "notae-menu-item-icon") %>
         <span class="notae-menu-item-label">Create linked Grid</span>
       <% end %>
       <%= form_with url: command_page_block_path(block_route_params),

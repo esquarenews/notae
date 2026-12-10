@@ -40,14 +40,14 @@
                         class: "notae-actions-inline-form" do |form| %>
             <%= form.hidden_field :locked, value: (!database.locked?).to_s %>
             <button type="submit" class="notae-actions-row-button">
-              <span class="notae-actions-row-icon"><%= database.locked? ? "🔓" : "🔒" %></span>
+              <%= notae_icon_svg(database.locked? ? :unlock : :lock, css_class: "notae-actions-row-icon") %>
               <span class="notae-actions-row-label"><%= database.locked? ? "Unlock grid" : "Lock grid" %></span>
               <span class="notae-actions-switch <%= "is-on" if database.locked? %>"><span></span></span>
             </button>
           <% end %>
         <% else %>
           <button type="button" class="notae-actions-row-button" disabled>
-            <span class="notae-actions-row-icon"><%= database.locked? ? "🔓" : "🔒" %></span>
+            <%= notae_icon_svg(database.locked? ? :unlock : :lock, css_class: "notae-actions-row-icon") %>
             <span class="notae-actions-row-label"><%= database.locked? ? "Unlock grid" : "Lock grid" %></span>
             <span class="notae-actions-switch <%= "is-on" if database.locked? %>"><span></span></span>
           </button>
@@ -102,7 +102,7 @@
                 class="notae-actions-row-button"
                 data-action="click->copy-text#copy"
                 data-copy-text-value="<%= view_link %>">
-          <span class="notae-actions-row-icon">🔗</span>
+          <%= notae_icon_svg(:link, css_class: "notae-actions-row-icon") %>
           <span class="notae-actions-row-label">Copy link to view</span>
           <span class="notae-actions-row-meta" data-copy-text-feedback>Copy</span>
         </button>
@@ -110,7 +110,7 @@
 
       <div class="notae-actions-row" data-shell-action-item data-shell-action-terms="copy page contents text">
         <button type="button" class="notae-actions-row-button" data-action="click->shell#copyPageContents">
-          <span class="notae-actions-row-icon">📋</span>
+          <%= notae_icon_svg(:clipboard, css_class: "notae-actions-row-icon") %>
           <span class="notae-actions-row-label">Copy page contents</span>
         </button>
       </div>
@@ -123,14 +123,14 @@
                         method: :post,
                         class: "notae-actions-inline-form" do %>
             <button type="submit" class="notae-actions-row-button">
-              <span class="notae-actions-row-icon">⧉</span>
+              <%= notae_icon_svg(:copy, css_class: "notae-actions-row-icon") %>
               <span class="notae-actions-row-label">Duplicate</span>
               <span class="notae-actions-row-meta">⌘D</span>
             </button>
           <% end %>
         <% else %>
           <button type="button" class="notae-actions-row-button" disabled>
-            <span class="notae-actions-row-icon">⧉</span>
+            <%= notae_icon_svg(:copy, css_class: "notae-actions-row-icon") %>
             <span class="notae-actions-row-label">Duplicate</span>
             <span class="notae-actions-row-meta">⌘D</span>
           </button>
@@ -145,13 +145,13 @@
                         method: :post,
                         class: "notae-actions-inline-form" do %>
             <button type="submit" class="notae-actions-row-button">
-              <span class="notae-actions-row-icon">☷</span>
+              <%= notae_icon_svg(:list, css_class: "notae-actions-row-icon") %>
               <span class="notae-actions-row-label">Open as Kanban</span>
             </button>
           <% end %>
         <% else %>
           <button type="button" class="notae-actions-row-button" disabled>
-            <span class="notae-actions-row-icon">☷</span>
+            <%= notae_icon_svg(:list, css_class: "notae-actions-row-icon") %>
             <span class="notae-actions-row-label">Open as Kanban</span>
           </button>
         <% end %>
@@ -184,7 +184,7 @@
           <% end %>
         <% else %>
           <button type="button" class="notae-actions-row-button" disabled>
-            <span class="notae-actions-row-icon">↗</span>
+            <%= notae_icon_svg(:external, css_class: "notae-actions-row-icon") %>
             <span class="notae-actions-row-label">Move to</span>
             <span class="notae-actions-row-meta">Read only</span>
           </button>
@@ -199,12 +199,12 @@
                         method: :patch,
                         class: "notae-actions-row-button is-danger",
                         form: { data: { turbo_confirm: "Move this grid to Trash?" } } do %>
-            <span class="notae-actions-row-icon">🗑</span>
+            <%= notae_icon_svg(:trash, css_class: "notae-actions-row-icon") %>
             <span class="notae-actions-row-label">Move to Trash</span>
           <% end %>
         <% else %>
           <button type="button" class="notae-actions-row-button is-danger" disabled>
-            <span class="notae-actions-row-icon">🗑</span>
+            <%= notae_icon_svg(:trash, css_class: "notae-actions-row-icon") %>
             <span class="notae-actions-row-label">Move to Trash</span>
           </button>
         <% end %>
@@ -231,7 +231,7 @@
             <%= form.hidden_field :conditional_color_mode, value: @view_config["conditional_color_mode"] %>
             <%= form.hidden_field :conditional_color_property_id, value: @view_config["conditional_color_property_id"] %>
             <button type="submit" class="notae-actions-row-button">
-              <span class="notae-actions-row-icon">⧉</span>
+              <%= notae_icon_svg(:copy, css_class: "notae-actions-row-icon") %>
               <span class="notae-actions-row-label">Duplicate view</span>
             </button>
           <% end %>
@@ -259,7 +259,7 @@
 
       <div class="notae-actions-row" data-shell-action-item data-shell-action-terms="undo">
         <button type="button" class="notae-actions-row-button" data-action="click->shell#undo">
-          <span class="notae-actions-row-icon">↶</span>
+          <%= notae_icon_svg(:undo, css_class: "notae-actions-row-icon") %>
           <span class="notae-actions-row-label">Undo</span>
           <span class="notae-actions-row-meta">⌘Z</span>
         </button>
@@ -273,12 +273,12 @@
                         params: view_params.except(:workspace_slug, :id).merge(actions_menu: "open", db_row: { title: "Untitled row" }),
                         class: "notae-actions-row-button",
                         form: { data: { preserve_database_scroll: true } } do %>
-            <span class="notae-actions-row-icon">＋</span>
+            <%= notae_icon_svg(:plus, css_class: "notae-actions-row-icon") %>
             <span class="notae-actions-row-label">New row</span>
           <% end %>
         <% else %>
           <button type="button" class="notae-actions-row-button" disabled>
-            <span class="notae-actions-row-icon">＋</span>
+            <%= notae_icon_svg(:plus, css_class: "notae-actions-row-icon") %>
             <span class="notae-actions-row-label">New row</span>
           </button>
         <% end %>
@@ -286,7 +286,7 @@
 
       <div class="notae-actions-row" data-shell-action-item data-shell-action-terms="export csv">
         <a class="notae-actions-row-link" href="<%= export_csv_database_path(workspace_slug: workspace.slug, id: database.id) %>">
-          <span class="notae-actions-row-icon">↑</span>
+          <%= notae_icon_svg(:arrow_up, css_class: "notae-actions-row-icon") %>
           <span class="notae-actions-row-label">Export</span>
           <span class="notae-actions-row-meta">CSV</span>
         </a>
@@ -295,7 +295,7 @@
       <div class="notae-actions-row" data-shell-action-item data-shell-action-terms="view settings customize">
         <%= link_to database_path(view_params.merge(view_settings: "open")),
                     class: "notae-actions-row-link" do %>
-          <span class="notae-actions-row-icon">⚙</span>
+          <%= notae_icon_svg(:settings, css_class: "notae-actions-row-icon") %>
           <span class="notae-actions-row-label">Open view settings</span>
         <% end %>
       </div>
@@ -318,7 +318,7 @@
 
       <details class="notae-actions-submenu" data-shell-action-item data-shell-action-terms="version history">
         <summary class="notae-actions-row-button">
-          <span class="notae-actions-row-icon">🕘</span>
+          <%= notae_icon_svg(:history, css_class: "notae-actions-row-icon") %>
           <span class="notae-actions-row-label">Version history</span>
         </summary>
         <ul class="notae-actions-version-list">

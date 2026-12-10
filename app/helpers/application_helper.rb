@@ -28,11 +28,16 @@ module ApplicationHelper
     resolved_icon = resolved_notae_icon(icon_value, workspace:, fallback:)
     wrapper_classes = [ "notae-icon-renderer", css_class, ("is-custom" if resolved_icon[:kind] == :custom) ].compact.join(" ")
     wrapper_options = { class: wrapper_classes }
-    wrapper_options[:aria] = { label: label } if label.present?
+    if label.present?
+      wrapper_options[:aria] = { label: label }
+      wrapper_options[:role] = "img" if resolved_icon[:kind] == :builtin
+    end
 
     content_tag(:span, **wrapper_options) do
       if resolved_icon[:kind] == :custom
         image_tag resolved_icon[:emoji].image, alt: label || resolved_icon[:emoji].display_name, class: "notae-icon-renderer-image"
+      elsif resolved_icon[:kind] == :builtin
+        notae_icon_svg(resolved_icon[:value], css_class: "notae-icon-renderer-glyph")
       else
         content_tag(:span, resolved_icon[:value], class: "notae-icon-renderer-glyph")
       end
@@ -274,12 +279,12 @@ module ApplicationHelper
   def linked_document_icon(record)
     case record
     when Database
-      record.icon.presence || record.linked_page&.icon.presence || "🗃️"
+      record.icon.presence || record.linked_page&.icon.presence || :grid
     when Page
       database = record.linked_database
-      database&.icon.presence || record.icon.presence || (database.present? ? "🗃️" : "📄")
+      database&.icon.presence || record.icon.presence || (database.present? ? :grid : :nota)
     else
-      "📄"
+      :nota
     end
   end
 
@@ -323,49 +328,6 @@ module ApplicationHelper
 
   def notae_web_push_public_key
     WebPush::Configuration.public_key.to_s
-  end
-
-  def notae_icon_svg(name, css_class: nil)
-    svg_class = [ "notae-icon-svg", css_class ].compact.join(" ")
-    markup =
-      case name.to_sym
-      when :nota
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 1.5h5L12.5 5v9.5H4V1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 1.5V5h3.5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.7 8h5M5.7 10.5h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
-      when :meeting
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="2.3" width="4" height="7.2" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M4 7.6a4 4 0 0 0 8 0M8 11.6v2.1M5.8 13.7h4.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
-      when :grid
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2.2" y="2.2" width="11.6" height="11.6" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M2.8 6h10.4M2.8 9.3h10.4M6 2.8v10.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
-      when :workspace
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.2 5.2 8 2.2l5.8 3v6.6L8 14.8l-5.8-3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 2.2v12.6M2.2 5.2 8 8.1l5.8-2.9" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>'
-      when :home
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m2.3 7.2 5.7-4.6 5.7 4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.2 6.4v7h7.6v-7" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>'
-      when :search
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="7" cy="7" r="4.2" stroke="currentColor" stroke-width="1.3"/><path d="m10.2 10.2 3 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
-      when :notifications
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 2.2a3.2 3.2 0 0 0-3.2 3.2v2l-1.3 2.1h9L11.2 7.4v-2A3.2 3.2 0 0 0 8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M6.6 11.6a1.4 1.4 0 0 0 2.8 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
-      when :library
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2.3" y="2.6" width="3" height="10.8" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="6.6" y="2.6" width="3" height="10.8" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="10.9" y="2.6" width="2.8" height="10.8" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>'
-      when :kalendarium
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2.2" y="3.2" width="11.6" height="10.6" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M5 1.8v2.7M11 1.8v2.7M2.2 6h11.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>'
-      when :clock
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.2"/><path d="M8 5.1v3.2l2 1.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-      when :close_small
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="m4.2 4.2 7.6 7.6M11.8 4.2l-7.6 7.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>'
-      when :ai_history
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3.2h10v7.3H7.3L4 13V10.5H3V3.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.4 6.2h5.2M5.4 8.1h3.7" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>'
-      when :suggestion
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 2.2a3.9 3.9 0 0 0-3.9 3.9c0 1.4.7 2.5 1.8 3.3.6.5.9 1.1 1 1.8h2.2c.1-.7.4-1.3 1-1.8A4 4 0 0 0 11.9 6 3.9 3.9 0 0 0 8 2.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M6.6 12.1h2.8M6.9 13.7h2.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>'
-      when :settings
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.9v1.4M8 12.7v1.4M13.1 8h1.4M1.5 8h1.4M11.9 4.1l1 1M3.1 11.9l1-1M11.9 11.9l1-1M3.1 4.1l1 1" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>'
-      when :trash
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.8 4.4h10.4M6.1 2.6h3.8M4.2 4.4l.7 8.2h6.2l.7-8.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.8 6.4v4.2M9.2 6.4v4.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>'
-      when :sign_out
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.2 2.4H3.6a1.2 1.2 0 0 0-1.2 1.2v8.8a1.2 1.2 0 0 0 1.2 1.2h2.6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M9.1 5.1 12 8l-2.9 2.9M5.2 8H12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-      else
-        '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="4.2" stroke="currentColor" stroke-width="1.2"/></svg>'
-      end
-
-    content_tag(:span, raw(markup), class: svg_class, aria: { hidden: true })
   end
 
   def page_cover_asset_path(cover_preset_key)
@@ -583,8 +545,15 @@ module ApplicationHelper
   private
 
   def resolved_notae_icon(icon_value, workspace:, fallback:)
-    value = icon_value.to_s.strip.presence || fallback
-    return { kind: :unicode, value: fallback } if value.blank?
+    return { kind: :builtin, value: icon_value } if icon_value.is_a?(Symbol)
+
+    value = icon_value.to_s.strip.presence
+    if value.blank?
+      builtin = { "📄" => :nota, "🗃️" => :grid, "🗓️" => :kalendarium }[fallback]
+      return { kind: :builtin, value: builtin } if builtin
+
+      return { kind: :unicode, value: fallback }
+    end
 
     if workspace.present? && Page.custom_emoji_token?(value)
       custom_emoji_id = Page.custom_emoji_id_from_token(value)

@@ -34,7 +34,7 @@
               <%= render_notae_icon(row[:icon], workspace: row[:workspace], fallback: fallback_icon, css_class: "notae-library-card-icon", label: row[:title]) %>
               <h2 class="notae-library-card-title"><%= row[:title] %></h2>
               <% if row[:favorited] %>
-                <span class="notae-library-card-favorite" aria-label="Favorited">★</span>
+                <span class="notae-library-card-favorite" role="img" aria-label="Favorited"><%= notae_icon_svg(:favorite) %></span>
               <% end %>
             </div>
 

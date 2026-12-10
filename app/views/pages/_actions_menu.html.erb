@@ -10,7 +10,7 @@
          data-lazy-panel-error-text-value="Could not load actions."
          <%= "open" if params[:actions_menu].to_s == "open" %>>
   <summary class="notae-chip-button notae-actions-trigger" aria-label="Actions">
-    <span class="notae-actions-trigger-icon" aria-hidden="true">⚡</span>
+    <%= notae_icon_svg(:actions, css_class: "notae-actions-trigger-icon") %>
     <span class="notae-actions-trigger-label">Actions</span>
   </summary>
 
