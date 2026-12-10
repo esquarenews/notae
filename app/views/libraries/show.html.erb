@@ -47,8 +47,8 @@
 	    <%= hidden_field_tag :tab, @tab %>
 	    <%= hidden_field_tag :view_mode, @view_mode %>
 
-	    <div class="notae-library-search-wrap">
-      <span class="notae-library-search-icon" aria-hidden="true">⌕</span>
+	    <div class="notae-library-search-wrap notae-glass-search-field">
+      <%= notae_icon_svg(:search, css_class: "notae-glass-search-icon") %>
       <%= search_field_tag :q, @search_query, aria: { label: "Search the library" }, placeholder: "Search documents", class: "notae-library-search-input" %>
     </div>
     <span class="notae-search-feedback-status" role="status" aria-live="polite" hidden data-search-feedback-target="status">
@@ -65,7 +65,7 @@
     </div>
 
 	    <div class="notae-library-toolbar-actions">
-	      <nav class="notae-library-view-toggle" aria-label="Library view">
+	      <nav class="notae-library-view-toggle notae-glass-segments" aria-label="Library view">
 	        <% { "list" => "List", "thumbnails" => "Thumbnails" }.each do |view_mode, label| %>
 	          <%= link_to label,
 	                      workspace_library_path(view_query.merge(workspace_slug: @workspace.slug, view_mode: view_mode)),
