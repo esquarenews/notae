@@ -112,12 +112,22 @@ RSpec.describe "Workspace Home agenda", type: :request do
 
     [ created, converted ].each do |list|
       get database_path(workspace_slug: workspace.slug, id: list)
-      switch = Nokogiri::HTML(response.body).at_css('button[role="switch"]')
-      expect(switch.text).to include("Show on workspace Home")
+      document = Nokogiri::HTML(response.body)
+      switch = document.at_css('.notae-topbar-actions button[role="switch"]')
+      expect(switch.text).to include("Show on Home")
       expect(switch["aria-checked"]).to eq("false")
+      expect(document.css("button.notae-home-list-switch").size).to eq(1)
       patch database_path(workspace_slug: workspace.slug, id: list), params: { database: { show_on_home: true } }
     end
     expect(task_lists.css("li strong").map(&:text)).to eq([ "Follow-ups", "Launch checklist" ])
+  end
+
+  it "keeps the switch outside the embedded Tasks grid preview" do
+    list = workspace.databases.create!(name: "Embedded tasks", applied_template_name: "Tasks")
+    get database_path(workspace_slug: workspace.slug, id: list, embedded: 1)
+
+    document = Nokogiri::HTML(response.body)
+    expect(document.at_css(".notae-home-list-switch")).to be_nil
   end
 
   it "supports older Tasks grids and prevents pinning ordinary grids, locked grids and guest edits" do

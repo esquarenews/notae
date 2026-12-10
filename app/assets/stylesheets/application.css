@@ -24630,6 +24630,40 @@ main.notae-content.notae-admin-content {
   color: var(--notae-heading-ink);
 }
 
+.notae-shell.is-mobile-viewport .notae-topbar-actions:has(.notae-home-list-switch) {
+  flex-shrink: 0;
+}
+
+.notae-shell.is-mobile-viewport .notae-topbar-actions:has(.notae-home-list-switch) > #database_topbar_edited_at,
+.notae-shell.is-mobile-viewport .notae-topbar-actions:has(.notae-home-list-switch) > form:has(.notae-favorite-toggle) {
+  display: none;
+}
+
+.notae-shell.is-mobile-viewport .notae-topbar-actions .notae-home-list-switch {
+  max-inline-size: 6rem;
+  text-align: start;
+}
+
+@media (max-width: 390px) {
+  .notae-topbar:has(.notae-home-list-switch) .notae-topbar-title {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notae-topbar:has(.notae-home-list-switch) .notae-topbar-page-icon {
+    display: none;
+  }
+
+  .notae-shell.is-mobile-viewport .notae-topbar-actions .notae-home-list-switch {
+    display: inline-grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.125rem;
+    max-inline-size: 4rem;
+    line-height: 1.1;
+    text-align: center;
+  }
+}
+
 .notae-home-list-switch:focus-visible,
 .notae-home-task-lists a:focus-visible {
   outline: 2px solid currentColor;
