@@ -46,6 +46,7 @@ RSpec.describe "Library page", type: :request do
 
     default_titles = library_titles(response.body)
     expect(default_titles).to include("Product brief", "Quarterly archive", "Weekly meeting notes", "Roadmap DB")
+    expect(Nokogiri::HTML(response.body).at_css('.notae-library-row-icon [data-notae-icon="grid"] svg')).to be_present
     expect(default_titles).to include("Other workspace page")
     expect(default_titles).not_to include(workspace.name)
     expect(library_row_text(response.body, "Other workspace page")).to include("Library Other")

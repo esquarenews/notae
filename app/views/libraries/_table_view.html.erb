@@ -35,17 +35,10 @@
             <% if visible_columns.include?("page_name") %>
               <td class="notae-library-col notae-library-col-page-name">
                 <%= link_to row[:path], class: "notae-library-name-link" do %>
-                  <% if row[:kind] == "database" %>
-                    <span class="notae-library-row-title">
-                      <%= render_notae_icon(row[:icon], workspace: row[:workspace], fallback: "🗃️", css_class: "notae-inline-linked-icon", label: row[:title]) %>
-                      <%= row[:title] %>
-                    </span>
-                  <% else %>
-                    <span class="notae-library-row-icon">
-                      <%= render_notae_icon(row[:icon], workspace: row[:workspace], fallback: "📄", css_class: "notae-inline-linked-icon", label: row[:title]) %>
-                    </span>
-                    <span class="notae-library-row-title"><%= row[:title] %></span>
-                  <% end %>
+                  <span class="notae-library-row-icon" aria-hidden="true">
+                    <%= render_notae_icon(row[:icon], workspace: row[:workspace], fallback: "📄", css_class: "notae-inline-linked-icon") %>
+                  </span>
+                  <span class="notae-library-row-title"><%= row[:title] %></span>
                   <% if row[:favorited] %>
                     <span class="notae-library-row-favorite" role="img" aria-label="Favorited"><%= notae_icon_svg(:favorite) %></span>
                   <% end %>
