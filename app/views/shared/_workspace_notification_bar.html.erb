@@ -8,7 +8,11 @@ end %>
        id="notae_notification_bar_<%= notification_bar_key %>"
        aria-label="Workspace notification bar"
        data-turbo-permanent
-       data-controller="notification-bar"
+       data-controller="notification-bar<%= " liquid-glass" if calendar_widget_path.present? %>"
+       <% if calendar_widget_path.present? %>
+         data-liquid-glass-kind-value="surface"
+         data-notae-glass-surface="calendar"
+       <% end %>
        data-notification-bar-time-zone-value="<%= presenter.time_zone_name %>"
        data-notification-bar-workspace-key-value="<%= workspace.slug %>"
        data-notification-bar-refresh-path-value="<%= workspace_notification_bar_path(workspace_slug: workspace.slug) %>"
