@@ -80,6 +80,42 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
     end
   end
 
+  it "paints glass behind the compact calendar without an opaque frame covering it" do
+    user.update!(theme_preference: "dark")
+    visit workspace_path(workspace.slug)
+    bar = find(".notae-shell-status-bar")
+    clock = bar.find(".notae-shell-status-bar-clock-button")
+    clock.double_click
+
+    expect(bar).to have_css(".notae-shell-status-bar-calendar")
+    expect(page).to have_css(".notae-shell-status-bar[data-glass-ready] > canvas", wait: 15)
+    calendar = bar.find("iframe[title='Kalendārium quick calendar']")
+    expect(calendar.evaluate_script("getComputedStyle(this).backgroundColor")).to eq("rgba(0, 0, 0, 0)")
+    within_frame(calendar) do
+      expect(page).to have_text("Quick calendar")
+      expect(find("html").evaluate_script("getComputedStyle(this).colorScheme")).to eq("dark")
+      widget = find(".notae-content-kalendarium-widget")
+      backgrounds = widget.evaluate_script(<<~JS)
+        (() => {
+          const colors = [];
+          for (let node = this; node; node = node.parentElement) {
+            colors.push(getComputedStyle(node).backgroundColor);
+          }
+          return colors;
+        })()
+      JS
+      expect(backgrounds).to all(eq("rgba(0, 0, 0, 0)"))
+    end
+
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [
+      { name: "prefers-reduced-transparency", value: "reduce" }
+    ])
+    expect(page).to have_no_css(".notae-shell-status-bar[data-glass-ready]")
+    expect(bar).to have_css(".notae-shell-status-bar-calendar")
+    clock.double_click
+    expect(bar).to have_no_css(".notae-shell-status-bar-calendar")
+  end
+
   it "creates a Debug Tech Checklist from the upstream Templates dropdown" do
     nota = workspace.pages.create!(title: "Untitled", created_by: user)
     visit page_path(workspace_slug: workspace.slug, id: nota)

@@ -488,6 +488,7 @@ export default class extends Controller {
   applyBarLeft(value) {
     this.element.style.left = `${value}px`
     this.element.style.right = "auto"
+    this.element.dispatchEvent(new Event("glass-measure"))
   }
 
   persistBarLeft(value) {

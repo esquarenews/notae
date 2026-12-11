@@ -83,7 +83,10 @@
 
         <div class="notae-main">
           <% unless embedded_shell %>
-            <header class="notae-topbar" data-controller="liquid-glass" data-liquid-glass-kind-value="surface">
+            <header class="notae-topbar"
+                    data-controller="liquid-glass"
+                    data-liquid-glass-kind-value="surface"
+                    data-notae-glass-surface="toolbar">
               <div class="notae-topbar-leading">
                 <button type="button" class="notae-mobile-toggle" data-action="shell#toggle" aria-label="Workspace navigation" aria-expanded="false"><%= notae_icon_svg(:menu) %></button>
                 <div class="notae-topbar-title">

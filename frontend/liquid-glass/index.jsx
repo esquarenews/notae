@@ -38,18 +38,41 @@ function labelOf(input) {
   return Array.from(input.labels, label => label.textContent.trim()).find(Boolean) || input.getAttribute("aria-label")
 }
 
+function surfaceFor(container, amount) {
+  const shellSurface = container.dataset.notaeGlassSurface
+  if (!shellSurface) {
+    return <GlassLayer disabled={amount === 0} swell={false}
+      tint={0.78} blur={16 * amount} backdrop=".notae-main"
+      optics={{ refraction: amount, rim: amount, dispersion: 0, dark: { tint: 0.86 } }} />
+  }
+
+  // A sharper rounded bezel shows the page slipping under these floating surfaces.
+  // The tint stays strong enough for labels in both themes.
+  return <GlassLayer disabled={amount === 0} swell={false} restHeight={64}
+    backdrop={shellSurface === "toolbar" ? ".notae-main" : ".notae-shell"}
+    tint={0.92 - 0.26 * amount} blur={9 - 6 * amount}
+    optics={{
+      bendMode: "bezel",
+      bendDepth: 0.38,
+      refraction: 3 * amount,
+      rimShine: 0.8 * amount,
+      dispersion: 0.1 * amount,
+      frostEdge: 0.6,
+      saturation: 1 + 0.28 * amount,
+      light: 0.8,
+      borderColor: "#ffffff",
+      borderAlpha: 0.24 * amount,
+      dark: { tint: 0.94 - 0.19 * amount, tintColor: "#222226", borderColor: "#ffffff", borderAlpha: 0.32 * amount }
+    }} />
+}
+
 function controlFor(container, kind, sources) {
   const { amount, theme, color } = appearance()
   const [first] = sources
 
   switch (kind) {
     case "surface":
-      return createPortal(
-        <GlassLayer disabled={amount === 0} swell={false}
-          tint={0.78} blur={16 * amount} backdrop=".notae-main"
-          optics={{ refraction: amount, rim: amount, dispersion: 0, dark: { tint: 0.86 } }} />,
-        container
-      )
+      return createPortal(surfaceFor(container, amount), container)
     case "range":
       return (
         <RangeSlider label={labelOf(first)} value={first.valueAsNumber} min={0} max={100} step={1}
