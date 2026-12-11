@@ -22947,11 +22947,11 @@ body.notae-pwa-is-standalone .notae-pwa-install-card-ios {
   isolation: isolate;
 }
 
+/* Raise open menus while keeping the toolbar sticky. */
 .notae-topbar:has(.notae-actions-menu[open]),
 .notae-topbar:has(.notae-options-menu[open]),
 .notae-topbar:has(.notae-comments-menu[open]),
 .notae-topbar:has(.notae-topbar-templates[open]) {
-  position: relative;
   z-index: var(--notae-layer-popover-parent);
   isolation: isolate;
 }

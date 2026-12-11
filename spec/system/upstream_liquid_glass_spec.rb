@@ -58,12 +58,39 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
     expect(page).to have_css('.notae-upstream-segments [role="radio"][aria-checked="true"]', text: "Week", wait: 8)
   end
 
+  it "keeps the Nota toolbar in place when its menus open" do
+    nota = workspace.pages.create!(title: "Untitled", created_by: user)
+    visit page_path(workspace_slug: workspace.slug, id: nota)
+    topbar = find(".notae-topbar[data-glass-ready]", wait: 15)
+    expect(topbar).to have_css('[data-notae-glass-active="menu"]')
+    initial_bounds = topbar.evaluate_script("this.getBoundingClientRect().toJSON()")
+
+    {
+      "Actions" => "actions",
+      "Options" => "options",
+      "Page comments" => "comments"
+    }.each do |label, menu|
+      trigger = topbar.find(%(summary[aria-label="#{label}"]))
+      trigger.click
+      expect(topbar).to have_css(".notae-#{menu}-menu[open] .notae-#{menu}-panel")
+      expect(topbar.evaluate_script("this.getBoundingClientRect().toJSON()")).to eq(initial_bounds)
+      trigger.click
+      expect(topbar).to have_no_css(".notae-#{menu}-menu[open]")
+      expect(topbar.evaluate_script("this.getBoundingClientRect().toJSON()")).to eq(initial_bounds)
+    end
+  end
+
   it "creates a Debug Tech Checklist from the upstream Templates dropdown" do
     nota = workspace.pages.create!(title: "Untitled", created_by: user)
     visit page_path(workspace_slug: workspace.slug, id: nota)
 
-    find('[data-notae-glass-active="menu"] button', text: "Templates", wait: 10).send_keys(:enter)
-    find('[role="menuitem"]', text: "Debug Tech Checklist").send_keys(:enter)
+    topbar = find(".notae-topbar[data-glass-ready]", wait: 15)
+    templates = topbar.find('[data-notae-glass-active="menu"] button', text: "Templates", wait: 10)
+    initial_bounds = topbar.evaluate_script("this.getBoundingClientRect().toJSON()")
+    templates.send_keys(:enter)
+    checklist = find('[role="menuitem"]', text: "Debug Tech Checklist")
+    expect(topbar.evaluate_script("this.getBoundingClientRect().toJSON()")).to eq(initial_bounds)
+    checklist.send_keys(:enter)
     expect(page).to have_text("HCO PL 23 AUG 79R, Iss II, rev 24 Jun 88, DEBUG TECH CHECKLIST")
     expect(nota.reload.title).to eq("Debug Tech Checklist")
   end
