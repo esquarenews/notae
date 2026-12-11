@@ -248,7 +248,7 @@ end %>
           <% if can_create_properties %>
             <details class="notae-db-inline-details">
               <summary class="notae-db-grid-add-link">+ Add property</summary>
-              <div class="notae-db-inline-panel">
+              <div class="notae-db-inline-panel" <%= notae_glass_menu_attributes %>>
                 <%= form_with model: @new_property,
                               url: database_db_properties_path(
                                 workspace_slug: @workspace.slug,

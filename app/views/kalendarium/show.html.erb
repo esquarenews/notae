@@ -366,19 +366,21 @@
           <details data-controller="floating-panel"
                    data-action="toggle->floating-panel#toggle">
             <summary class="notae-chip-button" data-floating-panel-target="summary">Calendars (<%= @selected_calendar_ids.size %>)</summary>
-            <div class="notae-kalendarium-calendar-popover" data-floating-panel-target="panel">
-              <% if window_start_value.present? %>
-                <%= hidden_field_tag :window_start, window_start_value %>
-              <% end %>
-              <% @calendar_filter_calendars.each do |calendar| %>
-                <label class="notae-options-checkbox">
-                  <%= check_box_tag "calendar_ids[]", calendar.id, @selected_calendar_ids.include?(calendar.id.to_s) %>
-                  <span class="notae-kalendarium-dot" style="--kal-color: <%= calendar.color_hex %>"></span>
-                  <span><%= calendar.name %></span>
-                </label>
-              <% end %>
-              <div class="notae-kalendarium-calendar-popover-actions">
-                <%= submit_tag "Apply", class: "notae-chip-button" %>
+            <div class="notae-kalendarium-calendar-popover" <%= notae_glass_menu_attributes %> data-floating-panel-target="panel">
+              <div class="notae-menu-scroll">
+                <% if window_start_value.present? %>
+                  <%= hidden_field_tag :window_start, window_start_value %>
+                <% end %>
+                <% @calendar_filter_calendars.each do |calendar| %>
+                  <label class="notae-options-checkbox">
+                    <%= check_box_tag "calendar_ids[]", calendar.id, @selected_calendar_ids.include?(calendar.id.to_s) %>
+                    <span class="notae-kalendarium-dot" style="--kal-color: <%= calendar.color_hex %>"></span>
+                    <span><%= calendar.name %></span>
+                  </label>
+                <% end %>
+                <div class="notae-kalendarium-calendar-popover-actions">
+                  <%= submit_tag "Apply", class: "notae-chip-button" %>
+                </div>
               </div>
             </div>
           </details>
@@ -398,70 +400,72 @@
           <details data-controller="floating-panel"
                    data-action="toggle->floating-panel#toggle">
             <summary class="notae-chip-button" data-floating-panel-target="summary">Projects (<%= @visible_project_ids.size %>)</summary>
-            <div class="notae-kalendarium-project-popover" data-floating-panel-target="panel">
-              <% if @projects.any? %>
-                <% @projects.each do |project| %>
-                  <% project_visible = visible_project_id_set.include?(project.id.to_s) %>
-                  <div class="notae-kalendarium-project-option-row">
-                    <%= form_with model: project,
-                                  url: kalendarium_project_path(project_menu_params.merge(id: project.id)),
-                                  method: :patch,
-                                  class: "notae-kalendarium-project-option-name is-color-editable",
-                                  title: "Double-click to change #{project.name} color",
-                                  data: {
-                                    controller: "project-color-picker",
-                                    action: "dblclick->project-color-picker#open"
-                                  } do |form| %>
-                      <span class="notae-kalendarium-dot"
-                            style="--kal-color: <%= project.color_hex %>"
-                            data-project-color-picker-target="swatch"></span>
-                      <span class="notae-kalendarium-project-option-label"><%= project.name %></span>
-                      <%= form.color_field :color_hex,
-                                           value: project.color_hex,
-                                           class: "notae-kalendarium-project-color-input",
-                                           aria: { label: "Choose color for #{project.name}" },
-                                           data: {
-                                             project_color_picker_target: "input",
-                                             action: "change->project-color-picker#save"
-                                           } %>
-                    <% end %>
-                    <div class="notae-kalendarium-project-option-actions">
-                      <%= link_to(project_visible ? "Show: On" : "Show: Off",
-                                  kalendarium_path(
-                                    project_menu_params.merge(
-                                      toggle_project_id: project.id,
-                                      project_visible: project_visible ? "0" : "1"
-                                    )
-                                  ),
-                                  class: ["notae-kalendarium-project-action-link is-toggle", ("is-active" if project_visible)].compact.join(" "),
-                                  aria: { pressed: project_visible, label: "Toggle project visibility for #{project.name}" }) %>
-                      <%= link_to "Archive",
-                                  archive_kalendarium_project_path(
-                                    project_menu_params.merge(
-                                      id: project.id
-                                    )
-                                  ),
-                                  class: "notae-kalendarium-project-action-link",
-                                  data: { turbo_method: :patch, turbo_confirm: "Archive #{project.name}?" } %>
-                      <%= link_to "Delete",
-                                  kalendarium_project_path(
-                                    project_menu_params.merge(
-                                      id: project.id
-                                    )
-                                  ),
-                                  class: "notae-kalendarium-project-action-link is-danger",
-                                  data: { turbo_method: :delete, turbo_confirm: "Delete #{project.name}? This removes the project and unassigns its events." } %>
+            <div class="notae-kalendarium-project-popover" <%= notae_glass_menu_attributes %> data-floating-panel-target="panel">
+              <div class="notae-menu-scroll">
+                <% if @projects.any? %>
+                  <% @projects.each do |project| %>
+                    <% project_visible = visible_project_id_set.include?(project.id.to_s) %>
+                    <div class="notae-kalendarium-project-option-row">
+                      <%= form_with model: project,
+                                    url: kalendarium_project_path(project_menu_params.merge(id: project.id)),
+                                    method: :patch,
+                                    class: "notae-kalendarium-project-option-name is-color-editable",
+                                    title: "Double-click to change #{project.name} color",
+                                    data: {
+                                      controller: "project-color-picker",
+                                      action: "dblclick->project-color-picker#open"
+                                    } do |form| %>
+                        <span class="notae-kalendarium-dot"
+                              style="--kal-color: <%= project.color_hex %>"
+                              data-project-color-picker-target="swatch"></span>
+                        <span class="notae-kalendarium-project-option-label"><%= project.name %></span>
+                        <%= form.color_field :color_hex,
+                                             value: project.color_hex,
+                                             class: "notae-kalendarium-project-color-input",
+                                             aria: { label: "Choose color for #{project.name}" },
+                                             data: {
+                                               project_color_picker_target: "input",
+                                               action: "change->project-color-picker#save"
+                                             } %>
+                      <% end %>
+                      <div class="notae-kalendarium-project-option-actions">
+                        <%= link_to(project_visible ? "Show: On" : "Show: Off",
+                                    kalendarium_path(
+                                      project_menu_params.merge(
+                                        toggle_project_id: project.id,
+                                        project_visible: project_visible ? "0" : "1"
+                                      )
+                                    ),
+                                    class: ["notae-kalendarium-project-action-link is-toggle", ("is-active" if project_visible)].compact.join(" "),
+                                    aria: { pressed: project_visible, label: "Toggle project visibility for #{project.name}" }) %>
+                        <%= link_to "Archive",
+                                    archive_kalendarium_project_path(
+                                      project_menu_params.merge(
+                                        id: project.id
+                                      )
+                                    ),
+                                    class: "notae-kalendarium-project-action-link",
+                                    data: { turbo_method: :patch, turbo_confirm: "Archive #{project.name}?" } %>
+                        <%= link_to "Delete",
+                                    kalendarium_project_path(
+                                      project_menu_params.merge(
+                                        id: project.id
+                                      )
+                                    ),
+                                    class: "notae-kalendarium-project-action-link is-danger",
+                                    data: { turbo_method: :delete, turbo_confirm: "Delete #{project.name}? This removes the project and unassigns its events." } %>
+                      </div>
                     </div>
-                  </div>
+                  <% end %>
+                <% else %>
+                  <p class="notae-options-empty">No projects yet.</p>
                 <% end %>
-              <% else %>
-                <p class="notae-options-empty">No projects yet.</p>
-              <% end %>
 
-              <div class="notae-kalendarium-project-popover-actions">
-                <%= link_to "Edit projects",
-                            kalendarium_path(project_menu_params.merge(view: "project", return_view: @project_return_view)),
-                            class: "notae-kalendarium-project-action-link notae-kalendarium-project-edit-link" %>
+                <div class="notae-kalendarium-project-popover-actions">
+                  <%= link_to "Edit projects",
+                              kalendarium_path(project_menu_params.merge(view: "project", return_view: @project_return_view)),
+                              class: "notae-kalendarium-project-action-link notae-kalendarium-project-edit-link" %>
+                </div>
               </div>
             </div>
           </details>

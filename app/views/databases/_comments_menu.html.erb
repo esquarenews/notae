@@ -8,5 +8,7 @@
          data-lazy-panel-error-text-value="Could not load comments."
          data-lazy-panel-focus-selector-value="input[name='comment[body]']">
   <summary class="notae-comments-trigger" aria-label="Grid comments"><%= notae_icon_svg(:comments) %></summary>
-  <div class="notae-comments-panel" data-lazy-panel-target="container"></div>
+  <div class="notae-comments-panel" <%= notae_glass_menu_attributes(deferred: true) %>>
+    <div class="notae-menu-scroll" data-lazy-panel-target="container"></div>
+  </div>
 </details>

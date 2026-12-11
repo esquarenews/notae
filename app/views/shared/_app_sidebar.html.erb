@@ -94,7 +94,7 @@
                   aria-haspopup="true"
                   data-shell-create-toggle
                   data-action="click->shell#toggleCreateMenu"><%= notae_icon_svg(:plus) %></button>
-          <div class="notae-create-menu is-hidden" data-shell-target="createMenu" data-action="click->shell#noop">
+          <div class="notae-create-menu is-hidden" <%= notae_glass_menu_attributes %> data-shell-target="createMenu" data-action="click->shell#noop">
             <ul class="notae-create-menu-list">
               <% if can_create_page %>
                 <li class="notae-create-menu-item">

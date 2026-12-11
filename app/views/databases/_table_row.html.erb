@@ -168,7 +168,9 @@
                      data-lazy-panel-error-text-value="Could not load Nota picker."
                      data-lazy-panel-focus-selector-value="[data-document-picker-target='searchInput']">
               <summary class="notae-db-row-link-action is-choose" title="Choose linked Nota" aria-label="Choose linked Nota"><%= notae_icon_svg(:link) %></summary>
-              <div class="notae-db-inline-panel" data-lazy-panel-target="container"></div>
+              <div class="notae-db-inline-panel" <%= notae_glass_menu_attributes(deferred: true) %>>
+                <div class="notae-menu-scroll" data-lazy-panel-target="container"></div>
+              </div>
             </details>
           <% else %>
             <span class="notae-db-title-text"><%= row.title %></span>

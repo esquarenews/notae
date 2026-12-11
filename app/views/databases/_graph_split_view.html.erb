@@ -58,7 +58,7 @@
                 <span><%= current_graph_type_label %></span>
                 <span class="notae-db-split-view-caret" aria-hidden="true">&#9662;</span>
               </summary>
-              <div class="notae-db-inline-panel notae-db-split-view-panel">
+              <div class="notae-db-inline-panel notae-db-split-view-panel" <%= notae_glass_menu_attributes %>>
                 <% graph_type_options.each do |label, value| %>
                   <%= form_with url: database_database_view_path(workspace_slug: @workspace.slug, database_id: @database.id, id: @current_view.id),
                                 method: :patch,

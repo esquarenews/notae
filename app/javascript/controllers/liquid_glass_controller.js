@@ -9,6 +9,7 @@ export default class extends Controller {
     this.suspend = this.suspend.bind(this)
     this.resume = this.resume.bind(this)
     this.cached = false
+    this.menuSurface = this.element.dataset.notaeGlassSurface === "menu"
     this.preferences.addEventListener("change", this.sync)
     document.addEventListener("turbo:before-cache", this.suspend)
     document.addEventListener("turbo:load", this.resume)
@@ -16,9 +17,12 @@ export default class extends Controller {
     if (!window.IntersectionObserver || !window.ResizeObserver || !window.WebGL2RenderingContext) return
 
     this.visibility = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      this.visible = true
-      this.visibility.disconnect()
+      this.visible = entry.isIntersecting
+      if (!this.visible) {
+        if (this.menuSurface) this.unmount()
+        return
+      }
+      if (!this.menuSurface) this.visibility.disconnect()
       this.sync()
     })
     this.visibility.observe(this.element)

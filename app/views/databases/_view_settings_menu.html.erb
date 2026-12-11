@@ -5,5 +5,7 @@
          data-lazy-panel-error-text-value="Could not load view settings."
          <%= "open" if params[:view_settings].to_s == "open" %>>
   <summary class="notae-db-toolbar-icon <%= "is-active" if params[:view_settings].to_s == "open" %>" title="View settings" aria-label="View settings"><%= notae_icon_svg(:settings) %></summary>
-  <div class="notae-db-settings-panel <%= "is-grid-locked" if database.locked? %>" data-lazy-panel-target="container"></div>
+  <div class="notae-db-settings-panel <%= "is-grid-locked" if database.locked? %>" <%= notae_glass_menu_attributes(deferred: true) %>>
+    <div class="notae-menu-scroll" data-lazy-panel-target="container"></div>
+  </div>
 </details>

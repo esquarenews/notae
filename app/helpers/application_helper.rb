@@ -431,6 +431,14 @@ module ApplicationHelper
     end
   end
 
+  def notae_glass_menu_attributes(deferred: false)
+    tag.attributes(data: {
+      controller: ("liquid-glass" unless deferred),
+      liquid_glass_kind_value: "surface",
+      notae_glass_surface: "menu"
+    })
+  end
+
   def notae_theme_body_class
     return "notae-theme-light" unless user_signed_in?
 
