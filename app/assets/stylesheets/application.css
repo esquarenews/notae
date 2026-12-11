@@ -20784,6 +20784,8 @@ body.notae-theme {
   --notae-glass-filter: blur(calc(24px * var(--notae-glass-amount))) saturate(calc(1 + 0.32 * var(--notae-glass-amount)));
   --notae-glass-surface: color-mix(in srgb, var(--notae-surface-raised) calc(100% - var(--notae-glass-transmission) * var(--notae-glass-amount)), transparent);
   --notae-glass-menu: color-mix(in srgb, var(--notae-surface-raised) calc(100% - 14% * var(--notae-glass-amount)), transparent);
+  --notae-glass-dropdown: color-mix(in oklab, var(--notae-surface-raised) calc(100% - 24% * var(--notae-glass-amount)), transparent);
+  --notae-glass-menu-filter: blur(calc(10px * var(--notae-glass-amount))) saturate(calc(1 + 0.28 * var(--notae-glass-amount)));
   --notae-glass-surface-soft: var(--notae-surface-muted);
   --notae-glass-surface-control: color-mix(in srgb, var(--notae-surface-raised) calc(100% - 32% * var(--notae-glass-amount)), var(--notae-surface-muted));
   --notae-glass-highlight: color-mix(in srgb, var(--notae-glass-rim) calc(78% * var(--notae-glass-amount)), transparent);
@@ -20801,6 +20803,7 @@ body.notae-theme {
   body.notae-theme {
     --notae-glass-amount: 0;
     --notae-glass-filter: none;
+    --notae-glass-menu-filter: none;
     background-image: none;
   }
 }
@@ -24816,14 +24819,46 @@ main.notae-content.notae-admin-content {
     backdrop-filter: var(--notae-glass-filter);
   }
 
-  body.notae-theme .notae-shell :is(.notae-create-menu, .notae-options-panel, .notae-actions-panel,
-    .notae-comments-panel, .notae-db-inline-panel, .notae-db-settings-panel,
-    .notae-page-header-panel, .notae-block-menu-panel, .notae-modal-panel,
-    .notae-library-popover-panel, .notae-kalendarium-calendar-popover, .notae-kalendarium-project-popover) {
+  body.notae-theme .notae-shell .notae-modal-panel {
     background: var(--notae-glass-shine), var(--notae-glass-menu);
     -webkit-backdrop-filter: var(--notae-glass-filter);
     backdrop-filter: var(--notae-glass-filter);
   }
+
+  body.notae-theme [data-notae-glass-surface="menu"],
+  body.notae-theme .notae-shell :is(.notae-create-menu, .notae-options-panel, .notae-actions-panel,
+    .notae-comments-panel, .notae-db-inline-panel, .notae-db-settings-panel,
+    .notae-page-header-panel, .notae-block-menu-panel,
+    .notae-library-popover-panel, .notae-kalendarium-calendar-popover, .notae-kalendarium-project-popover) {
+    background: var(--notae-glass-shine), var(--notae-glass-dropdown);
+    -webkit-backdrop-filter: var(--notae-glass-menu-filter);
+    backdrop-filter: var(--notae-glass-menu-filter);
+  }
+}
+
+/* Scroll the menu contents while keeping the glass canvas anchored to the panel. */
+body.notae-theme [data-notae-glass-surface="menu"] {
+  border-radius: var(--notae-radius-sm);
+}
+
+body.notae-theme [data-notae-glass-surface="menu"]:not([hidden], .is-hidden):has(> .notae-menu-scroll) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+body.notae-theme [data-notae-glass-surface="menu"]:not([hidden]):has(> .notae-menu-scroll),
+body.notae-theme .notae-shell.is-mobile-viewport [data-notae-glass-surface="menu"]:has(> .notae-menu-scroll) {
+  overflow: visible;
+}
+
+.notae-menu-scroll {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+  gap: inherit;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
 }
 
 /* Let the embedded calendar show the shell's glass through its own document. */
@@ -25265,8 +25300,11 @@ html:has(body.notae-theme-dark .notae-shell-embedded .notae-content-kalendarium-
 }
 
 .notae-upstream-menu {
-  background: var(--notae-surface-raised);
   color: var(--notae-text);
+}
+
+.notae-upstream-menu[data-glass-off] {
+  background: var(--notae-surface-raised);
 }
 
 @media (max-width: 640px), (pointer: coarse) {

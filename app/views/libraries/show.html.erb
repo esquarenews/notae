@@ -76,7 +76,7 @@
 
 	      <details class="notae-library-popover">
 	        <summary class="notae-chip-button notae-library-action-button">Filters</summary>
-        <div class="notae-library-popover-panel" data-controller="liquid-glass" data-liquid-glass-kind-value="surface">
+        <div class="notae-library-popover-panel" <%= notae_glass_menu_attributes %>>
           <p class="notae-library-popover-title">Filter by</p>
           <%= label_tag :source, "Document type", class: "notae-library-field-label" %>
           <%= select_tag :source,
@@ -123,7 +123,7 @@
 	      <% if @view_mode == "list" %>
 	        <details class="notae-library-popover">
 	          <summary class="notae-chip-button notae-library-action-button">Columns</summary>
-	          <div class="notae-library-popover-panel">
+	          <div class="notae-library-popover-panel" <%= notae_glass_menu_attributes %>>
 	            <p class="notae-library-popover-title">Property visibility</p>
 	            <%= hidden_field_tag "visible_columns[]", "page_name" %>
 	            <div class="notae-library-property-group">

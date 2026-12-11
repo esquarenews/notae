@@ -12,8 +12,12 @@ export default class extends Controller {
 
   connect() {
     this.pendingRequest = null
+    this.glassPanel = this.hasContainerTarget
+      ? this.containerTarget.closest("[data-notae-glass-surface='menu']")
+      : null
     this.onToggle = () => this.handleToggle()
     this.element.addEventListener("toggle", this.onToggle)
+    this.syncGlass()
 
     if (this.element.open) {
       this.ensureLoaded()
@@ -28,10 +32,17 @@ export default class extends Controller {
   }
 
   async handleToggle() {
+    this.syncGlass()
     if (!this.element.open) return
 
     await this.ensureLoaded()
     this.focusTarget()
+  }
+
+  syncGlass() {
+    if (!this.glassPanel) return
+    if (this.element.open) this.glassPanel.dataset.controller = "liquid-glass"
+    else this.glassPanel.removeAttribute("data-controller")
   }
 
   async ensureLoaded() {

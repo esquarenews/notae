@@ -12,5 +12,7 @@
     <%= notae_icon_svg(:settings, css_class: "notae-actions-trigger-icon") %>
     <span class="notae-actions-trigger-label">Options</span>
   </summary>
-  <div class="notae-options-panel" data-options-menu-target="panel" data-lazy-panel-target="container"></div>
+  <div class="notae-options-panel" data-options-menu-target="panel" <%= notae_glass_menu_attributes(deferred: true) %>>
+    <div class="notae-menu-scroll" data-lazy-panel-target="container"></div>
+  </div>
 </details>

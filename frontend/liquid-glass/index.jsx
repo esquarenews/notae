@@ -119,7 +119,7 @@ function controlFor(container, kind, sources) {
     case "menu": {
       const trigger = first.querySelector("summary")
       return (
-        <GlassDropdownMenu>
+        <GlassDropdownMenu tempo="quick">
           <GlassDropdownMenuTrigger className="notae-upstream-menu-trigger">
             {iconOf(trigger)}{trigger.textContent.trim()}
           </GlassDropdownMenuTrigger>

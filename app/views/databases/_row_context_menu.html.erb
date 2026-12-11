@@ -21,8 +21,8 @@ end %>
           aria-expanded="false"
           data-row-menu-target="button"
           data-action="click->row-menu#toggle">⋯</button>
-  <div class="notae-db-inline-panel notae-db-row-more-panel" data-row-menu-target="panel" hidden>
-    <div data-row-menu-target="content">
+  <div class="notae-db-inline-panel notae-db-row-more-panel" data-row-menu-target="panel" <%= notae_glass_menu_attributes(deferred: true) %> hidden>
+    <div class="notae-menu-scroll" data-row-menu-target="content">
       <% unless defer_body %>
         <%= render "databases/row_context_menu_body",
                    row: row,

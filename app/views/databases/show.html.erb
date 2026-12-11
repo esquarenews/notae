@@ -460,7 +460,7 @@
             <span>Templates</span>
             <%= notae_icon_svg(:chevron_down, css_class: "notae-db-split-view-caret") %>
           </summary>
-          <div class="notae-db-inline-panel notae-db-split-view-panel">
+          <div class="notae-db-inline-panel notae-db-split-view-panel" <%= notae_glass_menu_attributes %>>
             <%= form_with url: taskify_database_path(workspace_slug: @workspace.slug, id: @database.id),
                           method: :post,
                           class: "notae-db-split-view-form" do %>
@@ -538,7 +538,7 @@
             <span>Views</span>
             <%= notae_icon_svg(:chevron_down, css_class: "notae-db-split-view-caret") %>
           </summary>
-          <div class="notae-db-inline-panel notae-db-split-view-panel">
+          <div class="notae-db-inline-panel notae-db-split-view-panel" <%= notae_glass_menu_attributes %>>
             <% if primary_database_view.present? %>
               <%= link_to "Default",
                           database_path(view_params.merge(view_id: primary_database_view.id, split_panel: nil, split_page_id: nil, split_source: nil, split_row_id: nil, task_row_id: nil)),
@@ -658,7 +658,7 @@
     <% if can_edit_database && linked_page.blank? %>
       <details class="notae-db-inline-details">
         <summary class="notae-db-grid-add-link">Choose page</summary>
-        <div class="notae-db-inline-panel">
+        <div class="notae-db-inline-panel" <%= notae_glass_menu_attributes %>>
           <%= form_with model: @database,
                         url: database_path(view_params),
                         method: :patch,

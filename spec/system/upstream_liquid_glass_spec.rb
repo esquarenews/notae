@@ -72,7 +72,7 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
     }.each do |label, menu|
       trigger = topbar.find(%(summary[aria-label="#{label}"]))
       trigger.click
-      expect(topbar).to have_css(".notae-#{menu}-menu[open] .notae-#{menu}-panel")
+      expect(topbar).to have_css(".notae-#{menu}-menu[open] .notae-#{menu}-panel[data-glass-ready] > canvas", wait: 10)
       expect(topbar.evaluate_script("this.getBoundingClientRect().toJSON()")).to eq(initial_bounds)
       trigger.click
       expect(topbar).to have_no_css(".notae-#{menu}-menu[open]")
@@ -116,6 +116,30 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
     expect(bar).to have_no_css(".notae-shell-status-bar-calendar")
   end
 
+  it "keeps the glass anchored while a lazy Grid menu scrolls" do
+    grid = workspace.databases.create!(name: "Publishing")
+    visit database_path(workspace_slug: workspace.slug, id: grid)
+
+    trigger = find('.notae-db-settings-menu summary[aria-label="View settings"]')
+    trigger.send_keys(:enter)
+    panel = find('.notae-db-settings-menu[data-lazy-panel-loaded-value="true"] .notae-db-settings-panel[data-glass-ready]', wait: 15)
+    canvas = panel.find(":scope > canvas")
+    scroller = panel.find(".notae-menu-scroll")
+    panel.execute_script('this.style.maxHeight = "120px"')
+    initial_top = canvas.evaluate_script("this.getBoundingClientRect().top")
+    scroller.execute_script("this.scrollTop = this.scrollHeight")
+    expect(scroller.evaluate_script("this.scrollTop")).to be > 0
+    expect(canvas.evaluate_script("this.getBoundingClientRect().top")).to eq(initial_top)
+
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [
+      { name: "prefers-reduced-transparency", value: "reduce" }
+    ])
+    expect(page).to have_no_css(".notae-db-settings-panel[data-glass-ready]")
+    expect(panel).to have_css("[data-grid-settings-section]")
+    trigger.send_keys(:enter)
+    expect(page).to have_no_css(".notae-db-settings-menu[open]")
+  end
+
   it "creates a Debug Tech Checklist from the upstream Templates dropdown" do
     nota = workspace.pages.create!(title: "Untitled", created_by: user)
     visit page_path(workspace_slug: workspace.slug, id: nota)
@@ -125,6 +149,7 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
     initial_bounds = topbar.evaluate_script("this.getBoundingClientRect().toJSON()")
     templates.send_keys(:enter)
     checklist = find('[role="menuitem"]', text: "Debug Tech Checklist")
+    expect(checklist.evaluate_script("getComputedStyle(this.closest('[data-glass-popup]')).backgroundColor")).to eq("rgba(0, 0, 0, 0)")
     expect(topbar.evaluate_script("this.getBoundingClientRect().toJSON()")).to eq(initial_bounds)
     checklist.send_keys(:enter)
     expect(page).to have_text("HCO PL 23 AUG 79R, Iss II, rev 24 Jun 88, DEBUG TECH CHECKLIST")

@@ -42,10 +42,11 @@ export default class extends Controller {
     this.resetPanelStyles()
   }
 
-  reposition() {
+  reposition(event) {
     if (!this.element.open || !this.hasSummaryTarget || !this.hasPanelTarget) return
 
     const panel = this.panelTarget
+    if (event?.target instanceof Node && panel.contains(event.target)) return
     const summary = this.summaryTarget
     const margin = this.hasMarginValue ? this.marginValue : 12
     const gap = this.hasGapValue ? this.gapValue : 6
@@ -83,6 +84,7 @@ export default class extends Controller {
     panel.style.left = `${left - frame.left}px`
     panel.style.maxHeight = `${maxHeight}px`
     panel.style.visibility = ""
+    if (panel.hasAttribute("data-glass-ready")) panel.dispatchEvent(new Event("glass-measure"))
   }
 
   scheduleDeferredReposition() {

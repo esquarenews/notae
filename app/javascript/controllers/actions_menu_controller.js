@@ -272,6 +272,7 @@ export default class extends Controller {
 
   resetPanelScroll() {
     if (!this.hasPanelTarget) return
-    this.panelTarget.scrollLeft = 0
+    const scroller = this.panelTarget.querySelector(".notae-menu-scroll") || this.panelTarget
+    scroller.scrollLeft = 0
   }
 }

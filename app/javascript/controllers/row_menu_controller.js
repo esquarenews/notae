@@ -61,6 +61,9 @@ export default class extends Controller {
     this.panelElement.classList.add("is-floating")
     this.panelElement.hidden = false
     this.panelElement.setAttribute("aria-hidden", "false")
+    if (this.panelElement.dataset.notaeGlassSurface === "menu") {
+      this.panelElement.dataset.controller = "liquid-glass"
+    }
 
     this.setupListeners()
     this.reposition()
@@ -131,10 +134,11 @@ export default class extends Controller {
     }
   }
 
-  reposition() {
+  reposition(event) {
     if (!this.isOpen) return
 
     const panel = this.panelElement
+    if (event?.target instanceof Node && panel.contains(event.target)) return
     const buttonRect = this.buttonElement.getBoundingClientRect()
     const margin = this.hasMarginValue ? this.marginValue : 12
     const gap = this.hasGapValue ? this.gapValue : 6
@@ -167,6 +171,7 @@ export default class extends Controller {
     panel.style.left = `${clampedLeft}px`
     panel.style.maxHeight = `${maxHeight}px`
     panel.style.visibility = ""
+    if (panel.hasAttribute("data-glass-ready")) panel.dispatchEvent(new Event("glass-measure"))
   }
 
   setupListeners() {
@@ -216,6 +221,9 @@ export default class extends Controller {
     this.panelElement.style.visibility = ""
     this.panelElement.hidden = true
     this.panelElement.setAttribute("aria-hidden", "true")
+    if (this.panelElement.dataset.notaeGlassSurface === "menu") {
+      this.panelElement.removeAttribute("data-controller")
+    }
   }
 
   portalPanel() {
