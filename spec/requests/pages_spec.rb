@@ -919,7 +919,6 @@ RSpec.describe "Pages", type: :request do
       .notae-topbar:has(.notae-options-menu[open]),
       .notae-topbar:has(.notae-comments-menu[open]),
       .notae-topbar:has(.notae-topbar-templates[open]) {
-        position: relative;
         z-index: var(--notae-layer-popover-parent);
     CSS
   end
