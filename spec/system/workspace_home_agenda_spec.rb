@@ -98,6 +98,9 @@ RSpec.describe "Choosing Home task lists", type: :system do
     expect(page).to have_current_path(home_path)
 
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 390, height: 844, deviceScaleFactor: 1, mobile: true)
+    mobile_navigation = find('.notae-mobile-tabbar[aria-label="Primary mobile navigation"]')
+    expect(find(".notae-content-scroll").evaluate_script("this.getBoundingClientRect().bottom")).to be <=
+      mobile_navigation.evaluate_script("this.getBoundingClientRect().top")
     save = find("button[aria-label='Save status for #{last.title}']")
     expect(save.evaluate_script("this.getBoundingClientRect().right")).to be <= 390
     expect(save.evaluate_script("this.getBoundingClientRect().height")).to be >= 44

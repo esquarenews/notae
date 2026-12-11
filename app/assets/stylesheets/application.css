@@ -22184,6 +22184,14 @@ body.notae-pwa-is-offline form:not([method='get']) button:not([type]),
     padding: var(--notae-topbar-content-clearance) 0 var(--notae-mobile-bottom-clearance);
   }
 
+  .notae-shell.is-mobile-viewport:has(> .notae-mobile-tabbar) > .notae-main {
+    margin-block-end: calc(var(--notae-mobile-bottom-nav-offset) + var(--notae-mobile-bottom-nav-height));
+  }
+
+  .notae-shell.is-mobile-viewport:has(> .notae-mobile-tabbar) .notae-content {
+    padding-block-end: 0.85rem;
+  }
+
   .notae-shell.is-mobile-viewport .notae-content.notae-content-overlay-page {
     padding-top: 0;
   }
