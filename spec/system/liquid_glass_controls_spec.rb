@@ -9,7 +9,9 @@ RSpec.describe "Liquid Glass controls", type: :system do
   let(:workspace) { Workspace.create!(name: "Editorial", slug: "glass-controls") }
 
   before do
-    driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ]
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ] do |options|
+      options.add_argument("--disable-webgl")
+    end
     Membership.create!(user:, workspace:, role: :owner)
     login_as user, scope: :user
   end

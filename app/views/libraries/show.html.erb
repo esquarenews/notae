@@ -47,7 +47,7 @@
 	    <%= hidden_field_tag :tab, @tab %>
 	    <%= hidden_field_tag :view_mode, @view_mode %>
 
-	    <div class="notae-library-search-wrap notae-glass-search-field">
+	    <div class="notae-library-search-wrap notae-glass-search-field" data-controller="liquid-glass" data-liquid-glass-kind-value="surface">
       <%= notae_icon_svg(:search, css_class: "notae-glass-search-icon") %>
       <%= search_field_tag :q, @search_query, aria: { label: "Search the library" }, placeholder: "Search documents", class: "notae-library-search-input" %>
     </div>
@@ -65,7 +65,7 @@
     </div>
 
 	    <div class="notae-library-toolbar-actions">
-	      <nav class="notae-library-view-toggle notae-glass-segments" aria-label="Library view">
+	      <nav class="notae-library-view-toggle notae-glass-segments" aria-label="Library view" data-controller="liquid-glass" data-liquid-glass-kind-value="segments">
 	        <% { "list" => "List", "thumbnails" => "Thumbnails" }.each do |view_mode, label| %>
 	          <%= link_to label,
 	                      workspace_library_path(view_query.merge(workspace_slug: @workspace.slug, view_mode: view_mode)),
@@ -76,7 +76,7 @@
 
 	      <details class="notae-library-popover">
 	        <summary class="notae-chip-button notae-library-action-button">Filters</summary>
-        <div class="notae-library-popover-panel">
+        <div class="notae-library-popover-panel" data-controller="liquid-glass" data-liquid-glass-kind-value="surface">
           <p class="notae-library-popover-title">Filter by</p>
           <%= label_tag :source, "Document type", class: "notae-library-field-label" %>
           <%= select_tag :source,

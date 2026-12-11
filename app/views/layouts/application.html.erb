@@ -26,6 +26,7 @@
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= stylesheet_link_tag "notae-liquid-glass", "data-turbo-track": "reload" if user_signed_in? %>
     <%= tag.link rel: "preload",
                  href: asset_path("notae_sans/notae-sans-variable.woff2"),
                  as: "font",
@@ -82,7 +83,7 @@
 
         <div class="notae-main">
           <% unless embedded_shell %>
-            <header class="notae-topbar">
+            <header class="notae-topbar" data-controller="liquid-glass" data-liquid-glass-kind-value="surface">
               <div class="notae-topbar-leading">
                 <button type="button" class="notae-mobile-toggle" data-action="shell#toggle" aria-label="Workspace navigation" aria-expanded="false"><%= notae_icon_svg(:menu) %></button>
                 <div class="notae-topbar-title">

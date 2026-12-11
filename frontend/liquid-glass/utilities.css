@@ -1,0 +1,14 @@
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./upstream";
+@custom-variant dark {
+  &:where(.notae-theme-dark, .notae-theme-dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(.notae-theme-system, .notae-theme-system *) {
+      @slot;
+    }
+  }
+}

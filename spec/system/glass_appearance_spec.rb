@@ -7,8 +7,10 @@ RSpec.describe "Glass appearance", type: :system do
 
   after { Warden.test_reset! }
 
-  it "previews a keyboard adjustment and applies the saved intensity to the workspace" do
-    driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ]
+  it "previews a keyboard adjustment and saves the intensity without WebGL" do
+    driven_by :selenium, using: :headless_chrome, screen_size: [ 1440, 900 ] do |options|
+      options.add_argument("--disable-webgl")
+    end
     user = User.create!(email: "glass-appearance@example.com", password: "password123", auto_time_zone: false)
     workspace = Workspace.create!(name: "Studio", slug: "appearance-studio")
     Membership.create!(workspace:, user:, role: :owner)

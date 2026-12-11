@@ -1,0 +1,215 @@
+import { createPortal } from "react-dom"
+import { createRoot } from "react-dom/client"
+import { getGlassEngine } from "./upstream/engine"
+import { GlassLayer } from "./upstream/glass-layer"
+import { GlassTabs } from "./upstream/glass-tabs"
+import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText } from "./upstream/glass-button-group"
+import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger } from "./upstream/glass-dropdown-menu"
+import { RangeSlider } from "./upstream/controls/RangeSlider"
+import { Switch } from "./upstream/controls/Switch"
+import { getGlassRuntime } from "./upstream/controls/glass/runtime"
+
+function appearance() {
+  const body = document.body
+  const dark = body.classList.contains("notae-theme-dark") ||
+    (body.classList.contains("notae-theme-system") && matchMedia("(prefers-color-scheme: dark)").matches)
+  const intensity = body.style.getPropertyValue("--notae-glass-preview") ||
+    body.style.getPropertyValue("--notae-glass-intensity") || "55"
+  return {
+    amount: Number(intensity) / 100,
+    theme: dark ? "dark" : "light",
+    color: dark ? "#a8c5f7" : "#315eaa"
+  }
+}
+
+function iconOf(element) {
+  const path = element.querySelector("svg path")
+  if (!path) return null
+
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={path.getAttribute("d")} />
+    </svg>
+  )
+}
+
+function labelOf(input) {
+  return Array.from(input.labels, label => label.textContent.trim()).find(Boolean) || input.getAttribute("aria-label")
+}
+
+function controlFor(container, kind, sources) {
+  const { amount, theme, color } = appearance()
+  const [first] = sources
+
+  switch (kind) {
+    case "surface":
+      return createPortal(
+        <GlassLayer disabled={amount === 0} swell={false}
+          tint={0.78} blur={16 * amount} backdrop=".notae-main"
+          optics={{ refraction: amount, rim: amount, dispersion: 0, dark: { tint: 0.86 } }} />,
+        container
+      )
+    case "range":
+      return (
+        <RangeSlider label={labelOf(first)} value={first.valueAsNumber} min={0} max={100} step={1}
+          showValue={false} color={color} theme={theme} size="sm" lensScale={0.8} refraction={37 * amount}
+          onChange={value => {
+            first.value = String(value)
+            first.dispatchEvent(new Event("input", { bubbles: true }))
+          }} />
+      )
+    case "switch":
+      return (
+        <Switch label={labelOf(first)} checked={first.checked} size="sm" theme={theme} color={color}
+          refraction={26 * amount}
+          onChange={checked => {
+            first.checked = checked
+            first.dispatchEvent(new Event("change", { bubbles: true }))
+          }} />
+      )
+    case "segments": {
+      const options = sources.map(link => ({
+        label: link.getAttribute("aria-label") || link.textContent.trim(),
+        value: link.href
+      }))
+      return (
+        <GlassTabs aria-label={container.getAttribute("aria-label")} options={options}
+          value={sources.find(link => link.hasAttribute("aria-current"))?.href ?? null}
+          onValueChange={href => sources.find(link => link.href === href)?.click()}
+          highlightClassName="notae-upstream-selection" size="lg" />
+      )
+    }
+    case "button-group":
+      return (
+        <GlassButtonGroup material="clear" size="md" aria-label={container.getAttribute("aria-label")}>
+          {sources.map((item, index) => item instanceof HTMLAnchorElement ? (
+            <GlassButtonGroupItem asChild key={index}>
+              <a href={item.href} aria-label={item.getAttribute("aria-label") || undefined}
+                data-turbo-preload={item.dataset.turboPreload}>
+                {iconOf(item) || item.textContent.trim()}
+              </a>
+            </GlassButtonGroupItem>
+          ) : <GlassButtonGroupText key={index}>{item.textContent.trim()}</GlassButtonGroupText>)}
+        </GlassButtonGroup>
+      )
+    case "menu": {
+      const trigger = first.querySelector("summary")
+      return (
+        <GlassDropdownMenu>
+          <GlassDropdownMenuTrigger className="notae-upstream-menu-trigger">
+            {iconOf(trigger)}{trigger.textContent.trim()}
+          </GlassDropdownMenuTrigger>
+          <GlassDropdownMenuContent align="end" className="notae-upstream-menu">
+            {Array.from(first.querySelectorAll("form button[type=submit]"), button => (
+              <GlassDropdownMenuItem key={button.textContent}
+                onSelect={() => button.form.requestSubmit(button)}>
+                {button.textContent.trim()}
+              </GlassDropdownMenuItem>
+            ))}
+          </GlassDropdownMenuContent>
+        </GlassDropdownMenu>
+      )
+    }
+  }
+}
+
+function inputsFor(element, kind) {
+  switch (kind) {
+    case "range": return [element.querySelector("input[type=range]")]
+    case "switch": return [element.querySelector("input[type=checkbox]")]
+    case "segments":
+    case "button-group": return Array.from(element.children).filter(child => child.matches("a, .notae-kalendarium-date-label"))
+    case "menu": return [element.querySelector("details")]
+    default: return []
+  }
+}
+
+function hasPaint(canvas) {
+  const context = canvas?.getContext("2d")
+  if (!context || !canvas.width || !canvas.height) return false
+
+  const pixels = context.getImageData(Math.floor(canvas.width / 2), 0, 1, canvas.height).data
+  return pixels.some((channel, index) => index % 4 === 3 && channel > 0)
+}
+
+function waitForReady(slot, usesControlRenderer, signal) {
+  return new Promise(resolve => {
+    const started = performance.now()
+    function check() {
+      if (signal.aborted) return resolve(false)
+      if (usesControlRenderer ? hasPaint(slot.querySelector("canvas")) : slot.firstElementChild) return resolve(true)
+      if (performance.now() - started > 10000) return resolve(false)
+      setTimeout(check, 100)
+    }
+    requestAnimationFrame(check)
+  })
+}
+
+export async function mountLiquidGlass(element, kind, signal) {
+  if (signal.aborted || !getGlassEngine()) return
+
+  const usesControlRenderer = kind === "range" || kind === "switch"
+  if (usesControlRenderer) getGlassRuntime()
+  const sources = inputsFor(element, kind)
+  if (sources.some(source => !source) || (kind !== "surface" && sources.length === 0)) return
+
+  const isSurface = kind === "surface"
+  const slot = document.createElement("div")
+  slot.className = `notae-upstream-widget notae-upstream-${kind}`
+  slot.inert = true
+  if (isSurface) element.setAttribute("data-glass-host", "")
+  else element.append(slot)
+
+  const root = createRoot(slot)
+  const render = () => root.render(controlFor(element, kind, sources))
+  const fallbacks = sources.map(source => kind === "switch" ? source.closest("label") || source : source)
+  const bodyObserver = new MutationObserver(render)
+  const sourceObserver = new MutationObserver(render)
+  const systemTheme = matchMedia("(prefers-color-scheme: dark)")
+
+  const dispose = () => {
+    bodyObserver.disconnect()
+    sourceObserver.disconnect()
+    systemTheme.removeEventListener("change", render)
+    sources.forEach(source => source.removeEventListener("change", render))
+    root.unmount()
+    slot.remove()
+    element.removeAttribute("data-notae-glass-active")
+    if (isSurface) element.removeAttribute("data-glass-host")
+    fallbacks.forEach(fallback => fallback.removeAttribute("data-notae-glass-fallback"))
+  }
+
+  signal.addEventListener("abort", dispose, { once: true })
+  bodyObserver.observe(document.body, { attributes: true, attributeFilter: ["class", "style"] })
+  if (kind === "segments" || kind === "button-group") {
+    sources.forEach(source => sourceObserver.observe(source, {
+      attributes: true, attributeFilter: ["href", "aria-current"], childList: true
+    }))
+  }
+  systemTheme.addEventListener("change", render)
+  sources.forEach(source => source.addEventListener("change", render))
+  render()
+
+  if (isSurface) return
+
+  const ready = await waitForReady(slot, usesControlRenderer, signal)
+  if (signal.aborted) return
+  if (!ready) {
+    signal.removeEventListener("abort", dispose)
+    dispose()
+    return
+  }
+
+  const activate = () => {
+    if (fallbacks.some(fallback => fallback.contains(document.activeElement))) return
+
+    element.removeEventListener("focusout", activateAfterFocus)
+    fallbacks.forEach(fallback => fallback.setAttribute("data-notae-glass-fallback", ""))
+    slot.inert = false
+    element.setAttribute("data-notae-glass-active", kind)
+  }
+  const activateAfterFocus = () => queueMicrotask(() => { if (!signal.aborted) activate() })
+  element.addEventListener("focusout", activateAfterFocus, { signal })
+  activate()
+}
