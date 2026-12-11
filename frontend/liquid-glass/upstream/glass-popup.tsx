@@ -1420,10 +1420,26 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // A scroll changes what lies behind, never the glass: colours and sizes are not read again.
     // (When it is the page that scrolls, the glass and what is behind it go by together.)
     const onScroll = (ev: Event) => {
-      if (!(ev.target instanceof Element)) for (const p of [...pages, panelPage]) if (p) p.scrolled = true
-      if (triggerView) triggerView.repaint = true
-      if (panelView) panelView.repaint = true
-      e.wake()
+      const box = ev.target instanceof Element ? ev.target : null
+      if (box && (el.contains(box) || content?.contains(box))) return
+
+      const bounds = box?.getBoundingClientRect()
+      const repaintBackdrop = (surface: GlassView | null, picture: Page | null) => {
+        if (!surface?.visible || !picture) return false
+        if (bounds && !box?.contains(surface.canvas)) {
+          const b = surface.canvas.getBoundingClientRect()
+          if (!(bounds.right > b.left && bounds.left < b.right && bounds.bottom > b.top && bounds.top < b.bottom)) return false
+        }
+        // Scroll containers can change the backdrop even when the popup itself stays put.
+        if (bounds) picture.stale = true
+        else picture.scrolled = true
+        surface.repaint = true
+        return true
+      }
+
+      const triggerChanged = repaintBackdrop(triggerView, page)
+      const panelChanged = repaintBackdrop(panelView, panelPage)
+      if (triggerChanged || panelChanged) e.wake()
     }
     addEventListener('scroll', onScroll, { passive: true, capture: true })
     e.add(view)

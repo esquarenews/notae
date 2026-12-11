@@ -1277,13 +1277,20 @@ export function GlassLayer({
     // elsewhere on the page is nothing to the glass: it draws nothing. (What the rim mirrors of a
     // box that scrolls beside it is the engine's to take again: see `around` on GlassView.)
     const onScroll = (e: Event) => {
+      if (!view.visible) {
+        page.stale = true
+        return
+      }
       const box = e.target instanceof Element ? e.target : null
       if (!box) page.scrolled = true
       else if (box.contains(host)) page.stale = true
       else {
+        if (host.contains(box)) return
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
         if (!(a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom)) return
+        // A nested scroller changes the picture behind fixed glass without moving its bounds.
+        page.stale = true
       }
       view.repaint = true
       engine.wake()
