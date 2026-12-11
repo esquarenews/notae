@@ -80,6 +80,59 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
     end
   end
 
+  it "tracks the scrolling page behind the toolbar and an open Templates menu" do
+    user.update!(theme_preference: "light", glass_intensity: 100)
+    nota = workspace.pages.create!(title: "Untitled", created_by: user)
+    visit page_path(workspace_slug: workspace.slug, id: nota)
+    expect(page).to have_css(".notae-topbar[data-glass-ready] > canvas")
+    find('[data-notae-glass-active="menu"] button', text: "Templates").send_keys(:enter)
+    expect(page).to have_css(".notae-upstream-menu[data-glass-popup] > canvas")
+
+    colors = page.evaluate_async_script(<<~JS)
+      const done = arguments[arguments.length - 1];
+      const scroller = document.getElementById("workspace-content");
+      const bands = document.createElement("div");
+      const bandHeight = 250;
+      for (let index = 0; index < 8; index++) {
+        const band = document.createElement("div");
+        band.style.height = bandHeight + "px";
+        band.style.backgroundColor = index % 2 === 0 ? "#e81515" : "#1515e8";
+        bands.append(band);
+      }
+      scroller.prepend(bands);
+
+      const toolbar = document.querySelector(".notae-topbar");
+      const menu = document.querySelector(".notae-upstream-menu[data-glass-popup]");
+      const regions = [toolbar, menu].map(surface => {
+        const rect = surface.getBoundingClientRect();
+        const canvas = surface.querySelector(":scope > canvas");
+        return { canvas, x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+      });
+      const firstBand = bands.getBoundingClientRect().top - regions[0].y + bandHeight / 2;
+      const nextFrame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      const sample = ({ canvas, x, y }) => {
+        const bounds = canvas.getBoundingClientRect();
+        const pixelX = (x - bounds.left) * canvas.width / bounds.width;
+        const pixelY = (y - bounds.top) * canvas.height / bounds.height;
+        const [red, , blue] = canvas.getContext("2d").getImageData(pixelX, pixelY, 1, 1).data;
+        return red > blue ? "red" : "blue";
+      };
+
+      (async () => {
+        const colors = [];
+        for (let index = 0; index < 5; index++) {
+          scroller.scrollTop = firstBand + bandHeight * index;
+          await nextFrame();
+          await nextFrame();
+          colors.push(regions.map(sample));
+        }
+        done(colors);
+      })().catch(error => done({error: String(error)}));
+    JS
+
+    expect(colors).to eq([ %w[red red], %w[blue blue], %w[red red], %w[blue blue], %w[red red] ])
+  end
+
   it "paints glass behind the compact calendar without an opaque frame covering it" do
     user.update!(theme_preference: "dark")
     visit workspace_path(workspace.slug)
