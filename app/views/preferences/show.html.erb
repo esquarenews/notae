@@ -35,9 +35,11 @@
         </div>
         <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch,
                       class: "notae-pref-control-form notae-glass-preference", data: { turbo: false } do |form| %>
-          <%= form.range_field :glass_intensity, min: 0, max: 100, step: 1,
-                               class: "notae-glass-range", aria: { describedby: "glass-intensity-description", valuetext: "#{@user.glass_intensity}%" },
-                               data: { preferences_target: "glassRange", action: "input->preferences#previewGlassIntensity" } %>
+          <div data-controller="liquid-glass" data-liquid-glass-kind-value="range">
+            <%= form.range_field :glass_intensity, min: 0, max: 100, step: 1,
+                                 class: "notae-glass-range", aria: { describedby: "glass-intensity-description", valuetext: "#{@user.glass_intensity}%" },
+                                 data: { preferences_target: "glassRange", action: "input->preferences#previewGlassIntensity" } %>
+          </div>
           <output for="user_glass_intensity" aria-hidden="true" data-preferences-target="glassValue"><%= @user.glass_intensity %>%</output>
           <%= form.submit "Save", class: "notae-chip-button", aria: { label: "Save glass intensity" } %>
         <% end %>
@@ -48,7 +50,8 @@
           <%= label_tag "user_reduce_ai_loader_motion", "Reduce Notae AI loader motion", class: "notae-pref-label" %>
           <p class="notae-pref-description">Show static AI loader states instead of animated loops for accessibility.</p>
         </div>
-        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form" do |form| %>
+        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form",
+                      data: { controller: "liquid-glass", liquid_glass_kind_value: "switch" } do |form| %>
           <label class="notae-pref-toggle">
             <%= form.check_box :reduce_ai_loader_motion,
                                { class: "notae-pref-toggle-input", role: "switch", data: { action: "change->auto-submit#submit" } },
@@ -156,7 +159,8 @@
           <%= label_tag "user_open_links_in_desktop_app", "Open links in new browser window", class: "notae-pref-label" %>
           <p class="notae-pref-description">External links open in a new tab/window by default.</p>
         </div>
-        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form" do |form| %>
+        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form",
+                      data: { controller: "liquid-glass", liquid_glass_kind_value: "switch" } do |form| %>
           <label class="notae-pref-toggle">
             <%= form.check_box :open_links_in_desktop_app,
                                { class: "notae-pref-toggle-input", role: "switch", data: { preferences_target: "openLinksToggle", action: "change->preferences#handleOpenLinksChange change->auto-submit#submit" } },
@@ -215,7 +219,8 @@
           <%= label_tag "user_profile_discoverability", "Profile discoverability", class: "notae-pref-label" %>
           <p class="notae-pref-description">Allow other people in Notae to discover your profile when inviting or searching for collaborators.</p>
         </div>
-        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form" do |form| %>
+        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form",
+                      data: { controller: "liquid-glass", liquid_glass_kind_value: "switch" } do |form| %>
           <label class="notae-pref-toggle">
             <%= form.check_box :profile_discoverability,
                                { class: "notae-pref-toggle-input", role: "switch", data: { action: "change->auto-submit#submit" } },

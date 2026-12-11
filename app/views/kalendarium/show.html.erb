@@ -156,7 +156,7 @@
         </div>
       </div>
 
-      <nav class="notae-kalendarium-nav-buttons notae-kalendarium-widget-nav notae-glass-button-group" aria-label="Calendar period">
+      <nav class="notae-kalendarium-nav-buttons notae-kalendarium-widget-nav notae-glass-button-group" aria-label="Calendar period" data-controller="liquid-glass" data-liquid-glass-kind-value="button-group">
         <%= link_to notae_icon_svg(:arrow_left),
                     kalendarium_path(
                       kalendarium_base_params.merge(
@@ -201,7 +201,7 @@
       </nav>
 
       <nav class="notae-kalendarium-view-switch notae-kalendarium-widget-view-switch notae-glass-segments"
-           aria-label="Quick calendar range switch">
+           aria-label="Quick calendar range switch" data-controller="liquid-glass" data-liquid-glass-kind-value="segments">
         <% widget_view_options.each do |label, view_option, accessible_label| %>
           <%= link_to label,
                       kalendarium_path(
@@ -224,7 +224,7 @@
       <div class="notae-kalendarium-head-top">
         <h1 class="notae-tool-page-title">Kalendārium</h1>
         <a class="notae-calendar-jump" href="#calendar-schedule" data-turbo="false">Jump to schedule</a>
-        <nav class="notae-kalendarium-nav-buttons notae-glass-button-group" aria-label="Calendar period">
+        <nav class="notae-kalendarium-nav-buttons notae-glass-button-group" aria-label="Calendar period" data-controller="liquid-glass" data-liquid-glass-kind-value="button-group">
           <%= link_to notae_icon_svg(:arrow_left),
                       kalendarium_path(
                         kalendarium_base_params.merge(
@@ -270,7 +270,7 @@
       </div>
 
       <div class="notae-kalendarium-head-row">
-        <nav class="notae-kalendarium-view-switch notae-glass-segments" aria-label="Calendar view">
+        <nav class="notae-kalendarium-view-switch notae-glass-segments" aria-label="Calendar view" data-controller="liquid-glass" data-liquid-glass-kind-value="segments">
           <% KalendariumController::VIEW_OPTIONS.each do |view_option| %>
             <% view_label = view_option == "next_7_days" ? "Next 7 days" : view_option.titleize %>
             <%= link_to view_label,

@@ -25149,3 +25149,124 @@ main.notae-content.notae-admin-content {
     transform: none;
   }
 }
+
+/* Keep each Rails control available until its Liquid Glass component is ready. */
+[data-liquid-glass-kind-value]:not([data-liquid-glass-kind-value="surface"]) {
+  position: relative;
+  min-width: 0;
+}
+
+.notae-upstream-widget {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-notae-glass-active] > .notae-upstream-widget {
+  position: static;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+[data-notae-glass-active] > [data-notae-glass-fallback] {
+  display: none;
+}
+
+.notae-theme :is(.notae-glass-segments, .notae-glass-button-group)[data-notae-glass-active] {
+  display: block;
+  border: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.notae-upstream-segments [role="radiogroup"] {
+  max-width: 100%;
+  flex-wrap: wrap;
+  background: var(--notae-surface-muted);
+}
+
+.notae-upstream-widget :is(button, [role="radio"]) {
+  appearance: none;
+  border-width: 0;
+}
+
+.notae-upstream-button-group :is(a, button) {
+  text-decoration: none;
+  color: var(--notae-heading-ink);
+}
+
+.notae-upstream-selection {
+  background: var(--notae-surface-raised);
+}
+
+.notae-upstream-range label,
+.notae-upstream-switch label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.notae-upstream-range {
+  align-content: center;
+  min-height: 2.75rem;
+}
+
+.notae-upstream-switch {
+  min-height: 2.75rem;
+  align-content: center;
+}
+
+.notae-upstream-menu-trigger {
+  border: 1px solid var(--notae-border);
+  padding-inline: 0.75rem;
+  color: var(--notae-heading-ink);
+}
+
+.notae-upstream-menu {
+  background: var(--notae-surface-raised);
+  color: var(--notae-text);
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .notae-upstream-menu-trigger,
+  .notae-upstream-button-group :is(a, button),
+  .notae-upstream-segments [role="radio"] {
+    min-height: 2.75rem;
+  }
+
+  .notae-upstream-menu-trigger > span > svg {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .notae-upstream-segments [role="radiogroup"] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 1rem;
+  }
+
+  .notae-upstream-segments [role="radio"] {
+    padding-inline: 0.25rem;
+  }
+
+  .notae-library-view-toggle .notae-upstream-segments [role="radiogroup"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .notae-upstream-button-group [role="toolbar"] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .notae-upstream-button-group [role="toolbar"] > span {
+    overflow: hidden;
+    text-align: center;
+    text-overflow: ellipsis;
+  }
+}

@@ -13,7 +13,7 @@
                   method: :get,
                   class: "notae-workspace-home-search notae-utility-search-form",
                   data: { controller: "search-feedback", action: "submit->search-feedback#start" } do |form| %>
-      <div class="notae-glass-search-field">
+      <div class="notae-glass-search-field" data-controller="liquid-glass" data-liquid-glass-kind-value="surface">
         <%= notae_icon_svg(:search, css_class: "notae-glass-search-icon") %>
         <%= form.search_field :q,
                               aria: { label: "Search workspace content" },
