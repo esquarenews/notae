@@ -46,6 +46,8 @@ RSpec.describe Kalendarium::ReminderDispatchJob do
       created_by: owner,
       updated_by: owner,
       title: "Reminder Event",
+      location: "42 Example St\nExampleton, VIC",
+      description: "Bring <notes>\nUse side door",
       starts_at_utc: now + 60.seconds,
       ends_at_utc: now + 2.hours,
       status: "confirmed",
@@ -69,6 +71,9 @@ RSpec.describe Kalendarium::ReminderDispatchJob do
     )
 
     expect(notification.metadata["reminder_offset_minutes"]).to eq(0)
+    message = NotificationMailer.with(notification: notification).calendar_reminder_notification
+    expect(message.html_part.body.decoded).to include("42 Example St<br>Exampleton, VIC", "Bring &lt;notes&gt;<br>Use side door")
+    expect(message.text_part.body.decoded).to include("42 Example St\nExampleton, VIC")
     expect(owner.email_notify_activity_for?(workspace, membership: membership)).to be(true)
   end
 end

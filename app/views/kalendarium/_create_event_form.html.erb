@@ -3,6 +3,7 @@
               class: form_class,
               data: {
                 controller: "kalendarium-event-form",
+                action: "kalendarium-event-form:copied@window->kalendarium-event-form#refreshPasteAvailability",
                 kalendarium_event_form_enforce_future_end_value: true,
                 kalendarium_event_form_preview_enabled_value: preview_enabled,
                 turbo: false
@@ -60,7 +61,7 @@
     <span>Prefer this event when the Google Meet extension starts a transcript</span>
   </label>
   <%= render "event_recurrence_fields", form: form, event: new_event %>
-  <%= form.text_field :location, placeholder: "Location", class: "notae-auth-input" %>
+  <%= render "event_location_field", form: form, field_id: "new_kalendarium_event_location" %>
   <%= form.text_area :description, rows: 3, placeholder: "Description", class: "notae-auth-input" %>
   <%= form.hidden_field :linked_page_action, value: "" %>
   <div class="notae-kalendarium-form-actions">

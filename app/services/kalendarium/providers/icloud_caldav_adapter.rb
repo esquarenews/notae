@@ -444,7 +444,7 @@ module Kalendarium
           "UID:#{uid}",
           "DTSTAMP:#{format_ical_timestamp(Time.current.utc)}",
           "SEQUENCE:#{sequence}",
-          "SUMMARY:#{escape_ical_text(event.title.to_s.strip.presence || '(Untitled event)')}"
+          "SUMMARY:#{IcalendarText.encode(event.title.to_s.strip.presence || '(Untitled event)')}"
         ]
 
         if event.all_day?
@@ -456,9 +456,9 @@ module Kalendarium
           lines << "DTEND:#{format_ical_timestamp(event.ends_at_utc.utc)}"
         end
 
-        lines << "DESCRIPTION:#{escape_ical_text(event.description)}" if event.description.present?
-        lines << "LOCATION:#{escape_ical_text(event.location)}" if event.location.present?
-        lines << "URL:#{escape_ical_text(event.meeting_join_url)}" if event.meeting_join_url.present?
+        lines << "DESCRIPTION:#{IcalendarText.encode(event.description)}" if event.description.present?
+        lines << "LOCATION:#{IcalendarText.encode(event.location)}" if event.location.present?
+        lines << "URL:#{event.meeting_join_url}" if event.meeting_join_url.present?
 
         status = ical_status(event.status)
         lines << "STATUS:#{status}" if status.present?
@@ -541,10 +541,6 @@ module Kalendarium
 
       def format_ical_date(date)
         date.strftime("%Y%m%d")
-      end
-
-      def escape_ical_text(value)
-        value.to_s.gsub("\\", "\\\\").gsub("\r\n", "\\n").gsub("\n", "\\n").gsub("\r", "\\n").gsub(";", "\\;").gsub(",", "\\,")
       end
 
       def ical_status(status)
@@ -634,7 +630,9 @@ module Kalendarium
           acc[param_key.upcase] = param_value.to_s.gsub(/\A"|"\z/, "")
         end
 
-        [ key.to_s.upcase, params, value ]
+        key = key.to_s.upcase
+        value = IcalendarText.decode(value) if %w[SUMMARY DESCRIPTION LOCATION].include?(key)
+        [ key, params, value ]
       end
 
       def build_ical_event_payload(fields, fallback_time_zone:)

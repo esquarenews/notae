@@ -419,6 +419,51 @@ RSpec.describe Kalendarium::Providers::IcloudCaldavAdapter do
     expect(calendar.metadata_json["auto_disabled_missing_at"]).to be_nil
   end
 
+  it "decodes folded event text on every sync and preserves it when written back to iCloud" do
+    user, workspace, connection = build_stack(suffix: "escaped-text")
+    calendar = connection.kalendarium_calendars.create!(
+      workspace:, created_by: user, provider: "icloud_caldav", remote_id: "/123/calendars/home/",
+      name: "Home", source_kind: "provider", read_only: false, time_zone: "UTC"
+    )
+    adapter = described_class.new(connection:)
+    ics = <<~'ICS'
+      BEGIN:VCALENDAR
+      BEGIN:VEVENT
+      UID:visit
+      DTSTART:20260303T090000Z
+      DTEND:20260303T100000Z
+      SUMMARY:Visit\, review\; follow up
+      LOCATION;LANGUAGE=en:42 Example St\nExampleton\\, VI
+       C\\, Australia
+      DESCRIPTION:Meet here\Nhttps://example.org/room\nUse C:\\notes\\new\; keep \q
+      RRULE:FREQ=WEEKLY;BYDAY=TU,WE
+      END:VEVENT
+      END:VCALENDAR
+    ICS
+    payload = { href: "/123/calendars/home/visit.ics", calendar_data: ics }
+    allow(adapter).to receive(:fetch_calendar_event_payloads).and_return([ payload ])
+    allow(adapter).to receive(:perform_caldav_write_request) do |body:, **|
+      payload[:calendar_data] = body
+      http_response(code: 204)
+    end
+
+    adapter.sync!(calendar:)
+    event = calendar.kalendarium_events.sole
+    expect(event.location).to eq("42 Example St\nExampleton, VIC, Australia")
+    expect(event.title).to eq("Visit, review; follow up")
+    expect(event.description).to eq("Meet here\nhttps://example.org/room\nUse C:\\notes\\new; keep \\q")
+    expect(event.meeting_join_url).to eq("https://example.org/room")
+    expect(event.rrule).to eq("FREQ=WEEKLY;BYDAY=TU,WE")
+
+    adapter.upsert_remote_event!(calendar:, event:)
+    expect(payload[:calendar_data]).to include('LOCATION:42 Example St\nExampleton\, VIC\, Australia')
+    expect(payload[:calendar_data]).to include("Use C:\\\\notes\\\\new\\; keep \\\\q")
+    adapter.sync!(calendar:)
+    expect(calendar.kalendarium_events.reload.sole).to have_attributes(
+      id: event.id, title: event.title, location: event.location, description: event.description
+    )
+  end
+
   it "creates a new remote event for writable iCloud calendars and updates the local event" do
     user, workspace, connection = build_stack(suffix: "write-create")
     calendar = KalendariumCalendar.create!(
@@ -441,6 +486,7 @@ RSpec.describe Kalendarium::Providers::IcloudCaldavAdapter do
       updated_by: user,
       title: "Local provider event",
       description: "Write this remotely",
+      metadata_json: { "meeting_join_url" => "https://example.org/room;a?guests=1,2" },
       starts_at_utc: Time.zone.parse("2026-03-12 09:00:00"),
       ends_at_utc: Time.zone.parse("2026-03-12 10:00:00"),
       rrule: "FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE;COUNT=24",
@@ -462,6 +508,7 @@ RSpec.describe Kalendarium::Providers::IcloudCaldavAdapter do
     expect(captured[:body]).to include("UID:#{event.id}@notae.local")
     expect(captured[:body]).to include("SUMMARY:Local provider event")
     expect(captured[:body]).to include("DESCRIPTION:Write this remotely")
+    expect(captured[:body]).to include("URL:https://example.org/room;a?guests=1,2")
     expect(captured[:body]).to include("RRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE;COUNT=24")
     expect(captured[:headers]).to eq({})
 
