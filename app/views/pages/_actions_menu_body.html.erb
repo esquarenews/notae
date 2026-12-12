@@ -75,7 +75,7 @@
             <button type="submit"
                     class="notae-actions-font-button <%= "is-active" if page.font_style == key %>"
                     aria-pressed="<%= page.font_style == key %>">
-              <span class="notae-actions-font-preview"><%= preview %></span>
+              <span class="notae-actions-font-preview" data-font="<%= key %>" aria-hidden="true"><%= preview %></span>
               <span class="notae-actions-font-label"><%= label %></span>
             </button>
           <% end %>

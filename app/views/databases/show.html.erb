@@ -449,10 +449,10 @@
 
   <div class="notae-db-viewbar">
     <div class="notae-db-viewbar-left">
-      <span class="notae-db-view-pill is-active"><span class="notae-db-view-pill-icon">⊞</span> <%= current_template_label %></span>
+      <span class="notae-db-view-pill is-active"><%= notae_icon_svg(:grid, css_class: "notae-db-view-pill-icon") %> <%= current_template_label %></span>
     </div>
 
-    <div class="notae-db-viewbar-right">
+    <div class="notae-db-viewbar-right" data-controller="grid-menus" data-action="keydown.esc->grid-menus#escape">
       <div class="notae-db-template-actions">
         <details class="notae-db-inline-details notae-db-split-view-menu">
           <summary class="<%= [ "notae-chip-button", "notae-db-template-button", ("is-active" if current_template_label != "Grid") ].compact.join(" ") %>">
@@ -461,75 +461,78 @@
             <%= notae_icon_svg(:chevron_down, css_class: "notae-db-split-view-caret") %>
           </summary>
           <div class="notae-db-inline-panel notae-db-split-view-panel" <%= notae_glass_menu_attributes %>>
-            <%= form_with url: taskify_database_path(workspace_slug: @workspace.slug, id: @database.id),
-                          method: :post,
-                          class: "notae-db-split-view-form" do %>
-              <% toolbar_state_params.each do |key, value| %>
-                <%= hidden_field_tag key, value %>
-              <% end %>
-              <%= button_tag "Tasks",
-                             type: "submit",
-                             class: [ "notae-db-split-view-option", ("is-active" if current_template_label == "Tasks") ].compact.join(" "),
-                             disabled: !can_edit_database || !@can_apply_tasks_template,
-                             title: (!can_edit_database || @can_apply_tasks_template) ? nil : "Open a blank grid or new tab before using the Tasks template." %>
-            <% end %>
-            <%= form_with url: statsify_database_path(workspace_slug: @workspace.slug, id: @database.id),
-                          method: :post,
-                          class: "notae-db-split-view-form" do %>
-              <% toolbar_state_params.each do |key, value| %>
-                <%= hidden_field_tag key, value %>
-              <% end %>
-              <%= button_tag "Stats",
-                             type: "submit",
-                             class: [ "notae-db-split-view-option", ("is-active" if current_template_label == "Stats") ].compact.join(" "),
-                             disabled: !can_edit_database || !@can_apply_stats_template,
-                             title: (!can_edit_database || @can_apply_stats_template) ? nil : "Open a blank grid or new tab before using the Stats template." %>
-            <% end %>
-            <%= form_with url: timesheetify_database_path(workspace_slug: @workspace.slug, id: @database.id),
-                          method: :post,
-                          class: "notae-db-split-view-form" do %>
-              <% toolbar_state_params.each do |key, value| %>
-                <%= hidden_field_tag key, value %>
-              <% end %>
-              <%= button_tag "Time sheets",
-                             type: "submit",
-                             class: [ "notae-db-split-view-option", ("is-active" if current_template_label == "Time sheets") ].compact.join(" "),
-                             disabled: !can_edit_database || !@can_apply_timesheet_template,
-                             title: (!can_edit_database || @can_apply_timesheet_template) ? nil : "Open a blank grid or new tab before using the Time sheets template." %>
-            <% end %>
-            <% @database_templates.each do |template| %>
-              <%= form_with url: apply_template_database_path(workspace_slug: @workspace.slug, id: @database.id),
+            <div class="notae-menu-scroll">
+              <%= form_with url: taskify_database_path(workspace_slug: @workspace.slug, id: @database.id),
                             method: :post,
                             class: "notae-db-split-view-form" do %>
                 <% toolbar_state_params.each do |key, value| %>
                   <%= hidden_field_tag key, value %>
                 <% end %>
-                <%= hidden_field_tag :template_id, template.id %>
-                <%= button_tag template.name,
+                <%= button_tag "Tasks",
                                type: "submit",
-                               class: [ "notae-db-split-view-option", ("is-active" if applied_database_template_id == template.id) ].compact.join(" "),
-                               disabled: !can_edit_database %>
+                               class: [ "notae-db-split-view-option", ("is-active" if current_template_label == "Tasks") ].compact.join(" "),
+                               disabled: !can_edit_database || !@can_apply_tasks_template,
+                               title: (!can_edit_database || @can_apply_tasks_template) ? nil : "Open a blank grid or new tab before using the Tasks template." %>
               <% end %>
-            <% end %>
-            <div class="notae-db-template-save-shell">
-              <p class="notae-db-template-save-kicker">Save current layout</p>
-              <%= form_with url: save_as_template_database_path(workspace_slug: @workspace.slug, id: @database.id),
+              <%= form_with url: statsify_database_path(workspace_slug: @workspace.slug, id: @database.id),
                             method: :post,
-                            class: "notae-db-template-save-form" do %>
+                            class: "notae-db-split-view-form" do %>
                 <% toolbar_state_params.each do |key, value| %>
                   <%= hidden_field_tag key, value %>
                 <% end %>
-                <%= text_field_tag "database_template[name]",
-                                   "",
-                                   required: true,
-                                   placeholder: "Template name",
-                                   class: "notae-auth-input notae-db-template-save-input",
-                                   disabled: !can_create_database %>
-                <%= button_tag "Save as template",
+                <%= button_tag "Stats",
                                type: "submit",
-                               class: "notae-db-split-view-option notae-db-template-save-button",
-                               disabled: !can_create_database %>
+                               class: [ "notae-db-split-view-option", ("is-active" if current_template_label == "Stats") ].compact.join(" "),
+                               disabled: !can_edit_database || !@can_apply_stats_template,
+                               title: (!can_edit_database || @can_apply_stats_template) ? nil : "Open a blank grid or new tab before using the Stats template." %>
               <% end %>
+              <%= form_with url: timesheetify_database_path(workspace_slug: @workspace.slug, id: @database.id),
+                            method: :post,
+                            class: "notae-db-split-view-form" do %>
+                <% toolbar_state_params.each do |key, value| %>
+                  <%= hidden_field_tag key, value %>
+                <% end %>
+                <%= button_tag "Time sheets",
+                               type: "submit",
+                               class: [ "notae-db-split-view-option", ("is-active" if current_template_label == "Time sheets") ].compact.join(" "),
+                               disabled: !can_edit_database || !@can_apply_timesheet_template,
+                               title: (!can_edit_database || @can_apply_timesheet_template) ? nil : "Open a blank grid or new tab before using the Time sheets template." %>
+              <% end %>
+              <% @database_templates.each do |template| %>
+                <%= form_with url: apply_template_database_path(workspace_slug: @workspace.slug, id: @database.id),
+                              method: :post,
+                              class: "notae-db-split-view-form" do %>
+                  <% toolbar_state_params.each do |key, value| %>
+                    <%= hidden_field_tag key, value %>
+                  <% end %>
+                  <%= hidden_field_tag :template_id, template.id %>
+                  <%= button_tag template.name,
+                                 type: "submit",
+                                 class: [ "notae-db-split-view-option", ("is-active" if applied_database_template_id == template.id) ].compact.join(" "),
+                                 disabled: !can_edit_database %>
+                <% end %>
+              <% end %>
+              <div class="notae-db-template-save-shell">
+                <p class="notae-db-template-save-kicker">Save current layout</p>
+                <%= form_with url: save_as_template_database_path(workspace_slug: @workspace.slug, id: @database.id),
+                              method: :post,
+                              class: "notae-db-template-save-form" do %>
+                  <% toolbar_state_params.each do |key, value| %>
+                    <%= hidden_field_tag key, value %>
+                  <% end %>
+                  <%= text_field_tag "database_template[name]",
+                                     "",
+                                     required: true,
+                                     placeholder: "Template name",
+                                     aria: { label: "Template name" },
+                                     class: "notae-auth-input notae-db-template-save-input",
+                                     disabled: !can_create_database %>
+                  <%= button_tag "Save as template",
+                                 type: "submit",
+                                 class: "notae-db-split-view-option notae-db-template-save-button",
+                                 disabled: !can_create_database %>
+                <% end %>
+              </div>
             </div>
           </div>
         </details>
@@ -539,43 +542,45 @@
             <%= notae_icon_svg(:chevron_down, css_class: "notae-db-split-view-caret") %>
           </summary>
           <div class="notae-db-inline-panel notae-db-split-view-panel" <%= notae_glass_menu_attributes %>>
-            <% if primary_database_view.present? %>
-              <%= link_to "Default",
-                          database_path(view_params.merge(view_id: primary_database_view.id, split_panel: nil, split_page_id: nil, split_source: nil, split_row_id: nil, task_row_id: nil)),
-                          class: [ "notae-db-split-view-option", ("is-active" if @current_view&.id == primary_database_view.id && !@kalendarium_split_active && !@gantt_split_active) ].compact.join(" "),
-                          data: { preserve_database_scroll: true } %>
-            <% end %>
-            <% @database_views.reject { |view| primary_database_view.present? && view.id == primary_database_view.id }.each do |view| %>
-              <%= link_to view.name,
-                          database_path(view_params.merge(view_id: view.id, split_panel: nil, split_page_id: nil, split_source: nil, split_row_id: nil, task_row_id: nil)),
-                          class: [ "notae-db-split-view-option", ("is-active" if @current_view&.id == view.id && !@kalendarium_split_active && !@gantt_split_active) ].compact.join(" "),
-                          data: { preserve_database_scroll: true } %>
-            <% end %>
-            <% if board_view.blank? %>
-              <%= form_with url: kanbanize_database_path(workspace_slug: @workspace.slug, id: @database.id),
-                            method: :post,
-                            class: "notae-db-split-view-form" do %>
-                <% toolbar_state_params.each do |key, value| %>
-                  <%= hidden_field_tag key, value %>
-                <% end %>
-                <%= button_tag "Kanban board",
-                               type: "submit",
-                               class: "notae-db-split-view-option",
-                               disabled: !can_edit_database %>
+            <div class="notae-menu-scroll">
+              <% if primary_database_view.present? %>
+                <%= link_to "Default",
+                            database_path(view_params.merge(view_id: primary_database_view.id, split_panel: nil, split_page_id: nil, split_source: nil, split_row_id: nil, task_row_id: nil)),
+                            class: [ "notae-db-split-view-option", ("is-active" if @current_view&.id == primary_database_view.id && !@kalendarium_split_active && !@gantt_split_active) ].compact.join(" "),
+                            data: { preserve_database_scroll: true } %>
               <% end %>
-            <% end %>
-            <%= link_to "Kalendārium",
-                        database_path(kalendarium_split_params),
-                        class: [ "notae-db-split-view-option", ("is-active" if @kalendarium_split_active) ].compact.join(" "),
-                        data: { preserve_database_scroll: true } %>
-            <%= link_to "Gantt",
-                        database_path(gantt_split_params),
-                        class: [ "notae-db-split-view-option", ("is-active" if @gantt_split_active) ].compact.join(" "),
-                        data: { preserve_database_scroll: true } %>
-            <%= link_to "Graph",
-                        database_path(graph_split_params),
-                        class: [ "notae-db-split-view-option", ("is-active" if @graph_split_active) ].compact.join(" "),
-                        data: { preserve_database_scroll: true } %>
+              <% @database_views.reject { |view| primary_database_view.present? && view.id == primary_database_view.id }.each do |view| %>
+                <%= link_to view.name,
+                            database_path(view_params.merge(view_id: view.id, split_panel: nil, split_page_id: nil, split_source: nil, split_row_id: nil, task_row_id: nil)),
+                            class: [ "notae-db-split-view-option", ("is-active" if @current_view&.id == view.id && !@kalendarium_split_active && !@gantt_split_active) ].compact.join(" "),
+                            data: { preserve_database_scroll: true } %>
+              <% end %>
+              <% if board_view.blank? %>
+                <%= form_with url: kanbanize_database_path(workspace_slug: @workspace.slug, id: @database.id),
+                              method: :post,
+                              class: "notae-db-split-view-form" do %>
+                  <% toolbar_state_params.each do |key, value| %>
+                    <%= hidden_field_tag key, value %>
+                  <% end %>
+                  <%= button_tag "Kanban board",
+                                 type: "submit",
+                                 class: "notae-db-split-view-option",
+                                 disabled: !can_edit_database %>
+                <% end %>
+              <% end %>
+              <%= link_to "Kalendārium",
+                          database_path(kalendarium_split_params),
+                          class: [ "notae-db-split-view-option", ("is-active" if @kalendarium_split_active) ].compact.join(" "),
+                          data: { preserve_database_scroll: true } %>
+              <%= link_to "Gantt",
+                          database_path(gantt_split_params),
+                          class: [ "notae-db-split-view-option", ("is-active" if @gantt_split_active) ].compact.join(" "),
+                          data: { preserve_database_scroll: true } %>
+              <%= link_to "Graph",
+                          database_path(graph_split_params),
+                          class: [ "notae-db-split-view-option", ("is-active" if @graph_split_active) ].compact.join(" "),
+                          data: { preserve_database_scroll: true } %>
+            </div>
           </div>
         </details>
       </div>

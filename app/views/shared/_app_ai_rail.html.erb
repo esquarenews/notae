@@ -70,12 +70,19 @@
               class="notae-ai-rail-toggle"
               data-action="click->ai-rail#toggleRail"
               aria-label="Minimize AI assistant rail">
-        ▸
+        <%= notae_icon_svg(:sidebar) %>
       </button>
     </div>
   </div>
 
   <section class="notae-ai-thread" data-ai-rail-target="thread" aria-live="polite" aria-busy="false">
+    <% if ai_rail_workspace_ready && ai_timeline_entries.empty? && @ai_assistant_notice.blank? %>
+      <div class="notae-ai-welcome">
+        <%= notae_icon_svg(:ai_history) %>
+        <strong>Ask about your workspace</strong>
+        <p>Find a Nota, summarise a meeting or draft a follow-up.</p>
+      </div>
+    <% end %>
     <% ai_timeline_entries.each do |entry| %>
       <% if entry[:kind] == :conversation %>
         <%= render "shared/app_ai_conversation", conversation: entry[:conversation] %>

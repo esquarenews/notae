@@ -50,7 +50,7 @@
                           data: sidebar_link_data do %>
                 <span class="notae-sidebar-page-title">
                   <%= render_workspace_color_marker(sidebar_workspace) %>
-                  <%= sidebar_workspace.name %>
+                  <span class="notae-sidebar-item-name" title="<%= sidebar_workspace.name %>"><%= sidebar_workspace.name %></span>
                 </span>
               <% end %>
             </li>
@@ -100,7 +100,7 @@
                           data: sidebar_link_data do %>
                 <span class="notae-sidebar-page-title">
                   <%= render_notae_icon(page.icon, workspace: workspace, fallback: "📄", css_class: "notae-sidebar-page-icon", label: page.title) %>
-                  <%= page.title %>
+                  <span class="notae-sidebar-item-name" title="<%= page.title %>"><%= page.title %></span>
                 </span>
               <% end %>
             </li>
@@ -151,7 +151,7 @@
                           data: sidebar_link_data do %>
                 <span class="notae-sidebar-page-title">
                   <%= render_notae_icon(db.icon, workspace: workspace, fallback: "🗃️", css_class: "notae-sidebar-page-icon", label: db.name) %>
-                  <%= db.name %>
+                  <span class="notae-sidebar-item-name" title="<%= db.name %>"><%= db.name %></span>
                 </span>
               <% end %>
             </li>
@@ -200,7 +200,7 @@
               <%= link_to page_path(workspace_slug: workspace.slug, id: page.id),
                           class: notae_sidebar_link_classes(page_path(workspace_slug: workspace.slug, id: page.id)),
                           data: sidebar_link_data do %>
-                <span class="notae-sidebar-page-title">🗒️ <%= page.title %></span>
+                <span class="notae-sidebar-page-title"><%= notae_icon_svg(:meeting) %> <span class="notae-sidebar-item-name" title="<%= page.title %>"><%= page.title %></span></span>
               <% end %>
             </li>
           <% end %>
@@ -237,7 +237,7 @@
                 <%= link_to page_path(workspace_slug: workspace.slug, id: page.id),
                             class: notae_sidebar_link_classes(page_path(workspace_slug: workspace.slug, id: page.id)),
                             data: sidebar_link_data do %>
-                  <span class="notae-sidebar-page-title">⭐ <%= page.title %></span>
+                  <span class="notae-sidebar-page-title"><%= notae_icon_svg(:favorite) %> <span class="notae-sidebar-item-name" title="<%= page.title %>"><%= page.title %></span></span>
                 <% end %>
               <% else %>
                 <% database = item[:record] %>
@@ -245,9 +245,9 @@
                             class: notae_sidebar_link_classes(database_path(workspace_slug: workspace.slug, id: database.id)),
                             data: sidebar_link_data do %>
                   <span class="notae-sidebar-page-title">
-                    ⭐
+                    <%= notae_icon_svg(:favorite) %>
                     <%= render_notae_icon(database.icon, workspace: workspace, fallback: "🗃️", css_class: "notae-sidebar-page-icon", label: database.name) %>
-                    <%= database.name %>
+                    <span class="notae-sidebar-item-name" title="<%= database.name %>"><%= database.name %></span>
                   </span>
                 <% end %>
               <% end %>

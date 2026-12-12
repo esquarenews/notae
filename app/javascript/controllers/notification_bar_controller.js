@@ -44,7 +44,6 @@ export default class extends Controller {
     if (this.hasCalendarFrameTarget) {
       this.calendarFrameTarget.addEventListener("load", this.calendarFrameLoadHandler)
     }
-    this.applyStoredBarPosition()
     this.syncCalendarState()
     this.startTimesheetTimer()
     this.element.dataset.notificationBarAlertsBootstrapped = "true"
@@ -314,6 +313,11 @@ export default class extends Controller {
     this.dragMoved = false
   }
 
+  activateClock(event) {
+    // Native keyboard and assistive technology clicks have no pointer click count.
+    if (event.detail === 0) this.toggleCalendar(event)
+  }
+
   toggleCalendar(event) {
     event?.preventDefault()
 
@@ -415,6 +419,7 @@ export default class extends Controller {
   syncCalendarState() {
     const expanded = this.hasCalendarPanelTarget && !this.calendarPanelTarget.hidden
     this.element.classList.toggle("is-calendar-open", expanded)
+    this.applyStoredBarPosition()
 
     if (!this.hasClockButtonTarget) return
 

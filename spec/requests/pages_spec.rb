@@ -1,10 +1,13 @@
 require "rails_helper"
 
 RSpec.describe "Pages", type: :request do
-  it "styles the active tab with stronger emphasis" do
+  it "emphasises the selected tab without moving it above the others" do
     stylesheet = Rails.root.join("app/assets/stylesheets/application.css").read
 
-    expect(stylesheet).to include(".notae-page-tab-shell.is-active {\n  border-color: color-mix(in srgb, var(--notae-tab-accent) 56%, var(--notae-border));\n  background: color-mix(in srgb, var(--notae-tab-accent) 22%, var(--notae-surface-raised));\n  box-shadow: 0 8px 18px color-mix(in srgb, var(--notae-tab-accent) 18%, rgba(15, 23, 42, 0.18)), inset 0 1px 0 rgba(255, 255, 255, 0.42);\n  transform: translateY(-1px);")
+    active = stylesheet[/\.notae-page-tab-shell\.is-active \{[^}]+\}/]
+    expect(active).to include("border-color: color-mix", "background: color-mix", "var(--notae-tab-accent)")
+    expect(active).not_to include("transform:")
+    expect(stylesheet).to include(".notae-page-tab.is-active {\n  color: var(--notae-text-strong);")
   end
 
   it "pins the new tab action to the right edge of the tab strip" do
@@ -926,9 +929,9 @@ RSpec.describe "Pages", type: :request do
   it "uses shared heading scale tokens for major page titles" do
     stylesheet = Rails.root.join("app/assets/stylesheets/application.css").read
 
-    expect(stylesheet).to include("  --notae-heading-display: clamp(2.6rem, 5vw, 4.1rem);\n")
-    expect(stylesheet).to include("  --notae-heading-hero: clamp(2.8rem, 6vw, 5rem);\n")
-    expect(stylesheet).to include(".notae-workspace-home-hero h1 {\n  margin: 0;\n  max-width: 10ch;\n  font-size: var(--notae-heading-hero);")
+    expect(stylesheet).to include("  --notae-heading-display: clamp(2rem, 3.25vw, 3rem);\n")
+    expect(stylesheet).to include("  --notae-heading-hero: clamp(2rem, 3.6vw, 3rem);\n")
+    expect(stylesheet).to include(".notae-workspace-home-hero h1 {\n  margin: 0;\n  max-width: 100%;\n  font-size: var(--notae-heading-hero);")
     expect(stylesheet).to include(".notae-page-title-input {\n  min-height: calc(1.08em + 0.42rem);\n  height: calc(1.08em + 0.42rem);\n  padding-bottom: 0.42rem;\n  font-size: var(--notae-heading-display);")
   end
 

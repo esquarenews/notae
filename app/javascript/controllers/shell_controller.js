@@ -11,7 +11,9 @@ export default class extends Controller {
     this.visualViewport = window.visualViewport || null
     this.onSidebarViewportChange = () => this.handleSidebarViewportChange()
     this.onKeydown = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        const disclosure = this.element.querySelector(".notae-topbar details[open]")
+        disclosure?.querySelector("summary")?.focus({ preventScroll: true })
         this.closeTemplatesMenu({ restoreFocus: true })
         this.closeCreateMenu()
         this.closeCommentsMenu()
