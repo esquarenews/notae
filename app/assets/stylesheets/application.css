@@ -18231,6 +18231,21 @@ body.notae-theme-dark .notae-options-mobile-detail-title {
   color: var(--notae-text-muted, #44403c);
 }
 
+.notae-kalendarium-event-location {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.notae-kalendarium-form-field textarea.notae-auth-input {
+  font-family: inherit;
+  resize: vertical;
+}
+
+.notae-kalendarium-form-field textarea.notae-auth-input:focus-visible {
+  outline: 2px solid var(--notae-accent, #2563eb);
+  outline-offset: 2px;
+}
+
 .notae-kalendarium-event-meta {
   font-weight: 600;
 }
@@ -18675,7 +18690,7 @@ button[type="submit"].notae-chip-button.notae-kalendarium-event-delete-button:ho
   min-height: 2.85rem;
 }
 
-.notae-shell.is-mobile-viewport .notae-kalendarium-event-modal-form textarea.notae-auth-input {
+.notae-shell.is-mobile-viewport .notae-kalendarium-event-modal-form > textarea.notae-auth-input {
   min-height: 7rem;
 }
 

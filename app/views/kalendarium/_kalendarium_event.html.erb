@@ -52,7 +52,7 @@
   <% end %>
 
   <% if !compact && event.location.present? %>
-    <p><%= event.location %></p>
+    <p class="notae-kalendarium-event-location"><%= event.location %></p>
   <% end %>
   <% if !compact && event.description.present? %>
     <p><%= truncate(event.description, length: 120) %></p>
@@ -116,7 +116,7 @@
           <% if event.location.present? %>
             <div>
               <dt>Location</dt>
-              <dd><%= event.location %></dd>
+              <dd class="notae-kalendarium-event-location"><%= event.location %></dd>
             </div>
           <% end %>
           <% if event.description.present? %>
@@ -215,7 +215,7 @@
             <span>Prefer this event when the Google Meet extension starts a transcript</span>
           </label>
           <%= render "event_recurrence_fields", form: form, event: event %>
-          <%= form.text_field :location, placeholder: "Location", class: "notae-auth-input" %>
+          <%= render "event_location_field", form: form, field_id: "#{event_dom_id}_location" %>
           <%= form.text_area :description, rows: 3, placeholder: "Description", class: "notae-auth-input" %>
           <% if event.linked_page.present? %>
             <div class="notae-kalendarium-event-links notae-kalendarium-event-link-actions">

@@ -7,10 +7,10 @@
     <%= @event.ends_at_utc.in_time_zone(@recipient.time_zone).strftime("%H:%M") %>
   </p>
   <% if @event.location.present? %>
-    <p><strong>Location:</strong> <%= @event.location %></p>
+    <p><strong>Location:</strong> <%= safe_join(@event.location.lines(chomp: true), tag.br) %></p>
   <% end %>
   <% if @event.description.present? %>
-    <p><strong>Notes:</strong><br><%= @event.description %></p>
+    <p><strong>Notes:</strong><br><%= safe_join(@event.description.lines(chomp: true), tag.br) %></p>
   <% end %>
 <% end %>
 

@@ -60,7 +60,7 @@
     <span>Prefer this event when the Google Meet extension starts a transcript</span>
   </label>
   <%= render "event_recurrence_fields", form: form, event: new_event %>
-  <%= form.text_field :location, placeholder: "Location", class: "notae-auth-input" %>
+  <%= render "event_location_field", form: form, field_id: "new_kalendarium_event_location" %>
   <%= form.text_area :description, rows: 3, placeholder: "Description", class: "notae-auth-input" %>
   <%= form.hidden_field :linked_page_action, value: "" %>
   <div class="notae-kalendarium-form-actions">
