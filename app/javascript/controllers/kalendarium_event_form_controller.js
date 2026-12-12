@@ -24,11 +24,14 @@ export default class extends Controller {
   static copyStorageKey = "notae:kalendarium:event-copy"
 
   connect() {
-    this.onAccordionToggle = () => this.accordionToggled()
+    this.onPreviewToggle = () => this.publishPreview()
     this.accordionElement = this.element.closest("details")
     this.dialogElement = this.element.closest("dialog")
-    if (this.previewEnabledValue && this.accordionElement) {
-      this.accordionElement.addEventListener("toggle", this.onAccordionToggle)
+    if (this.previewEnabledValue) {
+      this.previewContainer = this.dialogElement || this.accordionElement
+      this.previewContainer?.addEventListener("toggle", this.onPreviewToggle)
+      // Older browsers fire close but not toggle on a dialog.
+      this.dialogElement?.addEventListener("close", this.onPreviewToggle)
     }
 
     if (this.allDaySelected) {
@@ -42,9 +45,8 @@ export default class extends Controller {
   }
 
   disconnect() {
-    if (this.previewEnabledValue && this.accordionElement) {
-      this.accordionElement.removeEventListener("toggle", this.onAccordionToggle)
-    }
+    this.previewContainer?.removeEventListener("toggle", this.onPreviewToggle)
+    this.dialogElement?.removeEventListener("close", this.onPreviewToggle)
 
     this.clearPreview()
   }
@@ -396,17 +398,9 @@ export default class extends Controller {
     return firstValue || secondValue || ""
   }
 
-  accordionToggled() {
-    if (this.accordionElement?.open) {
-      this.publishPreview()
-    } else {
-      this.clearPreview()
-    }
-  }
-
   publishPreview() {
     if (!this.previewEnabledValue) return
-    if (this.accordionElement && !this.accordionElement.open) {
+    if (this.previewContainer && !this.previewContainer.open) {
       this.clearPreview()
       return
     }

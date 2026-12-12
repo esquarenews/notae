@@ -267,6 +267,12 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
         })()
       JS
       expect(backgrounds).to all(eq("rgba(0, 0, 0, 0)"))
+      expect(widget).to have_no_css(".notae-kalendarium-draft-preview", visible: :all)
+      click_button "Add event"
+      expect(widget).to have_css(".notae-kalendarium-draft-preview", count: 1, visible: :all)
+      find('[placeholder="Event title"]').send_keys(:escape)
+      expect(widget).to have_no_css(".notae-kalendarium-event-modal[open]")
+      expect(widget).to have_no_css(".notae-kalendarium-draft-preview", visible: :all)
     end
 
     page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [
