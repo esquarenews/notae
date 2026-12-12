@@ -140,7 +140,7 @@ export default class extends Controller {
     }
 
     window.localStorage?.setItem(this.constructor.copyStorageKey, JSON.stringify(payload))
-    this.refreshPasteAvailability()
+    this.dispatch("copied")
   }
 
   pasteEvent(event) {
