@@ -140,6 +140,11 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
     [ 1440, 320 ].each do |width|
       page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height: 844, deviceScaleFactor: 1, mobile: width == 320)
       visit database_path(workspace_slug: workspace.slug, id: grid)
+      cover = find(".notae-page-cover-controls")
+      expect(cover.evaluate_script("this.getBoundingClientRect().top")).to be > find(".notae-topbar").evaluate_script("this.getBoundingClientRect().bottom")
+      cover.find("summary", text: "Change").click
+      expect(cover).to have_css(".notae-cover-picker[open]")
+      cover.find("summary", text: "Change").click
       buttons = all("summary.notae-db-template-button", count: 2)
       expect(buttons.map { |button| button.evaluate_script("Math.round(this.getBoundingClientRect().y)") }.uniq.size).to eq(1)
       buttons.each do |button|
