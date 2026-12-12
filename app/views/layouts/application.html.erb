@@ -91,7 +91,7 @@
                 <button type="button" class="notae-mobile-toggle" data-action="shell#toggle" aria-label="Workspace navigation" aria-expanded="false"><%= notae_icon_svg(:menu) %></button>
                 <div class="notae-topbar-title">
                   <span class="notae-topbar-page-icon"><%= content_for?(:topbar_page_icon) ? yield(:topbar_page_icon) : notae_icon_svg(:nota) %></span>
-                  <span><%= content_for(:title) || "New page" %></span>
+                  <span class="notae-topbar-name"><%= content_for(:title) || "New page" %></span>
                   <span class="notae-topbar-privacy"><%= content_for?(:topbar_privacy) ? yield(:topbar_privacy) : "Private" %></span>
                 </div>
               </div>

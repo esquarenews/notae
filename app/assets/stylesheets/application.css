@@ -64,8 +64,8 @@
   --notae-ai-mobile-text: 0.86rem;
   --notae-ai-mobile-small-text: 0.74rem;
   --notae-ai-mobile-rail-width: min(380px, calc(100vw - 0.65rem));
-  --notae-heading-display: clamp(2.6rem, 5vw, 4.1rem);
-  --notae-heading-hero: clamp(2.8rem, 6vw, 5rem);
+  --notae-heading-display: clamp(2rem, 3.25vw, 3rem);
+  --notae-heading-hero: clamp(2rem, 3.6vw, 3rem);
   --notae-heading-utility: clamp(2.4rem, 4vw, 3.65rem);
   --notae-heading-section: clamp(2.2rem, 4vw, 3.4rem);
   --notae-overlay-mobile-gutter: 0.72rem;
@@ -4539,8 +4539,7 @@ body.notae-theme-dark .notae-analytics-content {
 .notae-page-tab-shell.is-active {
   border-color: color-mix(in srgb, var(--notae-tab-accent) 56%, var(--notae-border));
   background: color-mix(in srgb, var(--notae-tab-accent) 22%, var(--notae-surface-raised));
-  box-shadow: 0 8px 18px color-mix(in srgb, var(--notae-tab-accent) 18%, rgba(15, 23, 42, 0.18)), inset 0 1px 0 rgba(255, 255, 255, 0.42);
-  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 6%);
 }
 
 .notae-page-tab-shell:has(.notae-page-tab-menu[open]) {
@@ -4571,7 +4570,7 @@ body.notae-theme-dark .notae-analytics-content {
 }
 
 .notae-page-tab.is-active {
-  color: color-mix(in srgb, var(--notae-tab-accent) 78%, var(--notae-text));
+  color: var(--notae-text-strong);
 }
 
 .notae-page-tab-label {
@@ -6522,7 +6521,7 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 .notae-db-split-view-panel {
   display: grid;
   gap: 0.32rem;
-  min-width: 180px;
+  min-width: min(14.5rem, 90vw);
 }
 
 .notae-db-split-view-form {
@@ -6561,10 +6560,13 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 }
 
 .notae-db-split-view-option {
+  display: flex;
+  align-items: center;
   width: 100%;
-  border: 1px solid var(--notae-border);
-  border-radius: 0.5rem;
-  background: var(--notae-surface);
+  min-height: 2.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.55rem;
+  background: transparent;
   color: var(--notae-text);
   text-align: left;
   text-decoration: none;
@@ -6574,7 +6576,16 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
   cursor: pointer;
 }
 
-.notae-db-split-view-option:hover,
+.notae-db-split-view-option.notae-db-template-save-button {
+  color: var(--notae-surface-raised);
+  background: var(--notae-heading-ink);
+}
+
+.notae-db-split-view-option.notae-db-template-save-button:hover {
+  background: color-mix(in srgb, var(--notae-accent) 25%, var(--notae-heading-ink));
+}
+
+.notae-db-split-view-option:where(:not(.notae-db-template-save-button)):hover,
 .notae-db-split-view-option.is-active {
   background: color-mix(in srgb, var(--notae-accent) 10%, var(--notae-surface));
   border-color: color-mix(in srgb, var(--notae-accent) 28%, var(--notae-border));
@@ -7279,6 +7290,7 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
   min-width: 240px;
 }
 
+.notae-actions-font-preview[data-font="serif"],
 .notae-db-split-layout.is-font-serif .notae-db-title-input,
 .notae-db-split-layout.is-font-serif .notae-db-cell-input,
 .notae-db-split-layout.is-font-serif .notae-db-grid th,
@@ -7289,6 +7301,7 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
   font-family: Georgia, "Times New Roman", serif;
 }
 
+.notae-actions-font-preview[data-font="mono"],
 .notae-db-split-layout.is-font-mono .notae-db-title-input,
 .notae-db-split-layout.is-font-mono .notae-db-cell-input,
 .notae-db-split-layout.is-font-mono .notae-db-grid th,
@@ -11317,9 +11330,9 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 }
 
 .notae-actions-font-preview {
-  font-size: 1.1rem;
-  line-height: 1;
-  color: #292524;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: var(--notae-heading-ink);
 }
 
 .notae-actions-font-label {
@@ -11375,8 +11388,8 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 .notae-actions-row-icon {
   width: 1.08rem;
   text-align: center;
-  font-size: 0.8rem;
-  color: #78716c;
+  font-size: 1rem;
+  color: var(--notae-text-muted);
   flex-shrink: 0;
 }
 
@@ -11385,8 +11398,8 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 }
 
 .notae-actions-row-meta {
-  color: #a8a29e;
-  font-size: 0.68rem;
+  color: var(--notae-muted);
+  font-size: 0.7rem;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -11406,8 +11419,8 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
   width: 1.72rem;
   height: 1rem;
   border-radius: 999px;
-  border: 1px solid #d6d3d1;
-  background: #ecebea;
+  border: 1px solid var(--notae-muted);
+  background: var(--notae-muted);
   position: relative;
   flex-shrink: 0;
 }
@@ -11424,8 +11437,8 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 }
 
 .notae-actions-switch.is-on {
-  background: #60a5fa;
-  border-color: #60a5fa;
+  background: var(--notae-accent);
+  border-color: var(--notae-accent);
 }
 
 .notae-actions-switch.is-on > span {
@@ -11747,6 +11760,7 @@ body.notae-theme-dark .notae-db-grid-data-row.is-row-bg-rose td {
 
 .notae-page-cover-image,
 .notae-page-cover-preset {
+  border-radius: inherit;
   width: 100%;
   height: 100%;
   display: block;
@@ -15040,11 +15054,16 @@ body.notae-sidebar-open {
 }
 
 .notae-shell.is-mobile-viewport .notae-page-tabs {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.55rem;
+  min-width: 0;
 }
 
 .notae-shell.is-mobile-viewport .notae-page-tabs-list {
+  flex: 1 1 5rem;
+  max-width: 100%;
   flex-wrap: nowrap;
   overflow-x: auto;
   overflow-y: hidden;
@@ -15080,7 +15099,7 @@ body.notae-sidebar-open {
 .notae-shell.is-mobile-viewport .notae-page-title-input {
   height: auto;
   min-height: calc(1.1em + 0.22rem);
-  font-size: clamp(1.9rem, 9.4vw, 2.45rem);
+  font-size: clamp(1.65rem, 7vw, 2.1rem);
   line-height: 1.04;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -20712,7 +20731,7 @@ body.notae-theme-dark .notae-kalendarium-timezone-grid {
   --notae-glass-rim: rgba(255, 255, 255, 0.86);
   --notae-glass-transmission: 48%;
   --notae-shadow-soft: 0 16px 36px rgba(44, 57, 68, 0.08);
-  --notae-shadow-card: 0 22px 48px rgba(43, 52, 55, 0.1);
+  --notae-shadow-card: 0 1px 2px rgb(20 26 38 / 3%), 0 6px 18px rgb(20 26 38 / 4%);
   --notae-shadow-float: 0 32px 72px rgba(36, 47, 58, 0.16);
   --notae-radius-sm: 0.9rem;
   --notae-radius-md: 1.15rem;
@@ -20744,7 +20763,7 @@ body.notae-theme-dark {
   --notae-glass-rim: rgba(255, 255, 255, 0.26);
   --notae-glass-transmission: 34%;
   --notae-shadow-soft: 0 18px 42px rgba(4, 8, 12, 0.28);
-  --notae-shadow-card: 0 24px 56px rgba(2, 6, 10, 0.36);
+  --notae-shadow-card: 0 2px 12px rgb(0 0 0 / 14%);
   --notae-shadow-float: 0 36px 80px rgba(2, 6, 10, 0.44);
 }
 
@@ -20774,7 +20793,7 @@ body.notae-theme-dark {
     --notae-glass-rim: rgba(255, 255, 255, 0.26);
     --notae-glass-transmission: 34%;
     --notae-shadow-soft: 0 18px 42px rgba(4, 8, 12, 0.28);
-    --notae-shadow-card: 0 24px 56px rgba(2, 6, 10, 0.36);
+    --notae-shadow-card: 0 2px 12px rgb(0 0 0 / 14%);
     --notae-shadow-float: 0 36px 80px rgba(2, 6, 10, 0.44);
   }
 }
@@ -21210,8 +21229,8 @@ body.notae-theme-system .notae-account-delete-button {
 }
 
 .notae-sidebar-link {
-  border-radius: 1rem;
-  padding: 0.58rem 0.72rem;
+  border-radius: 0.7rem;
+  padding: 0.52rem 0.65rem;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--notae-text-default);
@@ -21654,33 +21673,37 @@ body.notae-theme-system .notae-account-delete-button {
 }
 
 .notae-workspace-home-hero-shell {
-  padding: 1rem 0 1.1rem;
+  padding: 1rem 0 0;
 }
 
 .notae-workspace-home-hero {
   display: grid;
-  gap: 0.7rem;
-  padding: 1.4rem 0 0.95rem;
-  max-width: 42rem;
+  gap: 0.4rem;
+  padding: 0.5rem 0;
 }
 
 .notae-workspace-home-hero .notae-page-subtle {
-  font-size: 0.76rem;
+  font-size: 0.7rem;
+  font-weight: 650;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.1em;
 }
 
 .notae-workspace-home-hero h1 {
   margin: 0;
-  max-width: 10ch;
+  max-width: 100%;
   font-size: var(--notae-heading-hero);
-  line-height: 0.95;
-  letter-spacing: -0.055em;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
 }
 
 .notae-workspace-home-hero-shell .notae-home-card {
-  width: min(40rem, 100%);
-  background: color-mix(in srgb, var(--notae-panel-elevated) 82%, transparent);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .notae-workspace-home-search {
@@ -21836,7 +21859,7 @@ body.notae-theme-system .notae-account-delete-button {
 .notae-page-title-input,
 .notae-db-title {
   color: var(--notae-heading-ink);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.035em;
 }
 
 .notae-page-title-input {
@@ -21844,6 +21867,7 @@ body.notae-theme-system .notae-account-delete-button {
   height: calc(1.08em + 0.42rem);
   padding-bottom: 0.42rem;
   font-size: var(--notae-heading-display);
+  font-weight: 700;
 }
 
 .notae-db-canvas {
@@ -22939,7 +22963,8 @@ body.notae-pwa-is-standalone .notae-pwa-install-card-ios {
 .notae-db-grid-wrap:has(.notae-db-row-more-menu[open]),
 .notae-db-grid-data-row:has(.notae-db-inline-details[open]),
 .notae-db-grid-data-row:has(.notae-db-row-more-menu[open]),
-.notae-db-split-layout:has(.notae-db-inline-details[open]),
+/* The view bar already raises its own menus. Raising the layout also covers the toolbar. */
+.notae-db-split-layout:has(.notae-db-inline-details[open]:not(.notae-db-split-view-menu)),
 .notae-db-split-layout:has(.notae-db-row-more-menu[open]),
 .notae-library-toolbar-actions:has(.notae-library-popover[open]),
 .notae-kalendarium-head:has(details[open]:not(.notae-calendar-options)),
@@ -24546,7 +24571,6 @@ main.notae-content.notae-admin-content {
 .notae-home-today {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
-  align-items: start;
   gap: 1rem;
 }
 
@@ -25206,10 +25230,6 @@ html:has(body.notae-theme-dark .notae-shell-embedded .notae-content-kalendarium-
   }
 }
 
-.notae-shell.is-mobile-viewport .notae-topbar-templates [data-notae-icon="templates"] {
-  display: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .notae-theme :is(.notae-chip-button, .notae-inline-icon-button, .notae-db-toolbar-icon,
     .notae-comments-trigger, .notae-sidebar-link, .notae-settings-nav-item) {
@@ -25313,10 +25333,6 @@ html:has(body.notae-theme-dark .notae-shell-embedded .notae-content-kalendarium-
   .notae-upstream-segments [role="radio"] {
     min-height: 2.75rem;
   }
-
-  .notae-upstream-menu-trigger > span > svg {
-    display: none;
-  }
 }
 
 @media (max-width: 640px) {
@@ -25328,6 +25344,18 @@ html:has(body.notae-theme-dark .notae-shell-embedded .notae-content-kalendarium-
 
   .notae-upstream-segments [role="radio"] {
     padding-inline: 0.25rem;
+  }
+
+  @media (min-width: 26rem) {
+    .notae-kalendarium.is-widget .notae-upstream-segments [role="radiogroup"] {
+      grid-template-columns: 1fr 1.15fr 1.65fr 1.2fr 1fr;
+    }
+
+    .notae-kalendarium.is-widget .notae-upstream-segments [role="radio"] {
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
   }
 
   .notae-library-view-toggle .notae-upstream-segments [role="radiogroup"] {
@@ -25344,4 +25372,563 @@ html:has(body.notae-theme-dark .notae-shell-embedded .notae-content-kalendarium-
     text-align: center;
     text-overflow: ellipsis;
   }
+}
+
+/* Fit the controls to the workspace between the two independently collapsible rails. */
+.notae-topbar {
+  container: toolbar / inline-size;
+  padding-block: 0.625rem;
+}
+
+.notae-topbar-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notae-topbar-actions:has(.notae-actions-trigger),
+.notae-topbar-privacy {
+  flex: none;
+}
+
+.notae-topbar-privacy {
+  min-height: 1.5rem;
+  padding-inline: 0.55rem;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.72rem;
+  font-weight: 550;
+}
+
+.notae-topbar-actions :is(.notae-topbar-meta, .notae-upstream-menu-trigger) {
+  white-space: nowrap;
+}
+
+.notae-topbar-actions .notae-upstream-menu-trigger {
+  height: var(--notae-control-height);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  gap: 0.4rem;
+}
+
+.notae-topbar-actions :is(.notae-chip-button, .notae-inline-icon-button, .notae-comments-trigger),
+.notae-db-viewbar-right :is(.notae-chip-button, .notae-db-toolbar-icon) {
+  box-shadow: inset 0 1px var(--notae-glass-highlight);
+  transform: none;
+}
+
+:is(.notae-topbar-actions, .notae-db-viewbar-right) details[open] > summary {
+  background: var(--notae-surface-raised);
+  border-color: color-mix(in srgb, var(--notae-accent) 42%, var(--notae-border));
+  color: var(--notae-accent-strong);
+}
+
+@container toolbar (max-width: 64rem) {
+  .notae-topbar-actions:has(.notae-actions-trigger) :is(.notae-topbar-meta, #database_topbar_edited_at) {
+    display: none;
+  }
+}
+
+@container toolbar (max-width: 44rem) {
+  .notae-topbar-privacy {
+    display: none;
+  }
+}
+
+@container toolbar (max-width: 36rem) {
+  .notae-topbar-actions .notae-actions-trigger-label {
+    display: none;
+  }
+}
+
+.notae-shell.is-mobile-viewport .notae-topbar {
+  padding: 0.5rem;
+  gap: 0.375rem;
+  --notae-overlay-mobile-top: calc(env(safe-area-inset-top, 0px) + 5.75rem);
+  --notae-overlay-mobile-max-height: calc(100dvh - var(--notae-overlay-mobile-top) - var(--notae-mobile-bottom-clearance));
+}
+
+.notae-shell.is-mobile-viewport :is(.notae-topbar-leading, .notae-topbar-actions) {
+  gap: 0.25rem;
+}
+
+.notae-shell.is-mobile-viewport .notae-topbar-actions :is(.notae-actions-menu, .notae-options-menu, .notae-comments-menu) > summary,
+.notae-shell.is-mobile-viewport .notae-mobile-toggle {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+}
+
+@media (max-width: 520px) {
+  .notae-shell.is-mobile-viewport .notae-topbar-title {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notae-shell.is-mobile-viewport .notae-topbar-page-icon,
+  .notae-topbar-templates .notae-db-split-view-caret {
+    display: none;
+  }
+
+  .notae-shell.is-mobile-viewport .notae-topbar-title > .notae-topbar-name {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .notae-topbar-actions .notae-template-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .notae-topbar-actions .notae-upstream-menu-trigger,
+  .notae-shell.is-mobile-viewport .notae-topbar-actions .notae-topbar-templates > summary {
+    width: 2.75rem;
+    height: 2.75rem;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+.notae-shell.is-mobile-viewport .notae-db-viewbar,
+.notae-shell.is-mobile-viewport .notae-db-viewbar-right,
+.notae-shell.is-mobile-viewport .notae-db-template-actions {
+  gap: 0.375rem;
+}
+
+.notae-shell.is-mobile-viewport .notae-db-viewbar {
+  padding: 0.625rem;
+}
+
+.notae-shell.is-mobile-viewport .notae-db-viewbar-right {
+  flex-wrap: wrap;
+}
+
+.notae-shell.is-mobile-viewport .notae-db-template-actions {
+  width: auto;
+  margin-inline-end: auto;
+}
+
+.notae-shell.is-mobile-viewport .notae-db-template-button {
+  gap: 0.25rem;
+  padding-inline: 0.5rem;
+}
+
+.notae-shell.is-mobile-viewport .notae-db-split-view-option {
+  min-height: 2.75rem;
+}
+
+@media (max-width: 374px) {
+  .notae-shell.is-mobile-viewport .notae-db-header .notae-page-tab-create-button {
+    min-width: 2.75rem;
+    padding-inline: 0.375rem;
+  }
+
+  .notae-shell.is-mobile-viewport .notae-db-template-button > [data-notae-icon="templates"],
+  .notae-shell.is-mobile-viewport .notae-db-template-button .notae-db-split-view-caret {
+    display: none;
+  }
+}
+
+/* Both drilldown pages occupy the full panel, with only the active one in the tab order. */
+.notae-shell.is-mobile-viewport .is-mobile-drilldown :is(.notae-actions-mobile-panes, .notae-options-mobile-panes) {
+  max-width: none;
+}
+
+.notae-shell.is-mobile-viewport .is-mobile-drilldown.is-mobile-detail-open .is-nav,
+.notae-shell.is-mobile-viewport .is-mobile-drilldown:not(.is-mobile-detail-open) .is-detail {
+  visibility: hidden;
+}
+
+.notae-shell.is-mobile-viewport .is-mobile-drilldown :is(.notae-actions-mobile-nav-button, .notae-options-mobile-nav-button) {
+  border: 1px solid var(--notae-border-muted);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--notae-surface-raised) 70%, transparent);
+  color: var(--notae-heading-ink);
+  min-height: 2.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notae-actions-switch > span,
+  .notae-shell.is-mobile-viewport .is-mobile-drilldown :is(.notae-actions-mobile-panes, .notae-options-mobile-panes) {
+    transition: none;
+  }
+}
+
+/* An open disclosure must sit above the floating clock, even on a short laptop screen. */
+@media (min-width: 961px) {
+  .notae-main:has(:is(.notae-topbar, .notae-db-viewbar-right) details[open]) {
+    z-index: auto;
+  }
+
+  .notae-shell:not(.is-mobile-viewport) .notae-db-viewbar-right details > [data-notae-glass-surface="menu"] {
+    max-height: min(var(--grid-menu-room, 74vh), 45rem);
+    top: calc(100% + 0.5rem);
+    right: 0;
+    left: auto;
+  }
+
+  .notae-shell:not(.is-mobile-viewport) .notae-db-viewbar-right details > [data-notae-glass-surface="menu"].opens-up {
+    top: auto;
+    bottom: calc(100% + 0.5rem);
+  }
+}
+
+.notae-menu-scroll {
+  grid-template-columns: minmax(0, 1fr);
+  scroll-padding-block: 0.5rem;
+}
+
+.notae-menu-scroll :is(button, summary, input, select, a):focus-visible {
+  outline: 2px solid var(--notae-accent);
+  outline-offset: -2px;
+}
+
+.notae-db-settings-view-name-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.notae-db-settings-view-name-row .notae-options-input {
+  min-width: 0;
+}
+
+.notae-db-settings-mini-details[open] {
+  grid-column: 1 / -1;
+}
+
+.notae-db-settings-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0.25rem 0.4rem;
+}
+
+.notae-db-settings-row-button > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.notae-db-settings-row-button .notae-db-settings-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Keep the idle clock compact. Timers, alerts and the open calendar get the full panel. */
+.notae-shell-status-bar-alerts:not(:has(.notae-shell-status-bar-item:not([hidden]))) {
+  display: none;
+}
+
+.notae-shell-status-bar:not(.is-calendar-open):has(.notae-shell-status-bar-clock-button):not(:has(.notae-shell-status-bar-timesheet:not([hidden]), .notae-shell-status-bar-item:not([hidden]))) {
+  width: fit-content;
+  padding: 0.125rem;
+  border-radius: 1.625rem;
+}
+
+.notae-theme .notae-shell-status-bar-clock-button {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 1.5rem;
+  color: var(--notae-heading-ink);
+}
+
+.notae-theme .notae-shell-status-bar-clock-button:hover {
+  background: var(--notae-accent-soft);
+}
+
+.notae-shell-status-bar-clock-button:focus-visible {
+  outline: 2px solid var(--notae-accent);
+  outline-offset: -2px;
+}
+
+.notae-shell-status-bar-clock {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.notae-shell-status-bar-clock-button [data-notae-icon="kalendarium"] {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.notae-shell-status-bar-clock-button [data-notae-icon="chevron_down"] {
+  margin-inline-start: auto;
+  transform: rotate(180deg);
+}
+
+.notae-shell-status-bar-clock-button[aria-expanded="true"] [data-notae-icon="chevron_down"] {
+  transform: none;
+}
+
+/* A quieter frame around the document, with one consistent icon and label rhythm. */
+.notae-sidebar-link-content {
+  gap: 0.65rem;
+}
+
+.notae-sidebar-link .notae-sidebar-nav-icon,
+.notae-sidebar-link .notae-sidebar-nav-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.notae-sidebar .notae-sidebar-section .notae-sidebar-link:not(.active) {
+  color: var(--notae-text-default);
+}
+
+.notae-sidebar-item-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notae-sidebar .notae-sidebar-section .notae-sidebar-page-title:has(.notae-sidebar-item-name) {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.notae-sidebar-page-title .notae-sidebar-page-icon {
+  font-size: 1rem;
+}
+
+.notae-theme :is(.notae-page-header-tools, .notae-db-header-tools) :is(summary, .notae-page-header-link) {
+  border-radius: 0.7rem;
+  font-weight: 550;
+  box-shadow: none;
+  color: var(--notae-text-muted);
+}
+
+.notae-theme :is(.notae-page-header-tools, .notae-db-header-tools) .notae-page-header-action-icon,
+.notae-theme .notae-db-template-button > [data-notae-icon="templates"] {
+  width: 1rem;
+  height: 1rem;
+  margin-inline-end: 0.25rem;
+}
+
+.notae-theme .notae-menu-scroll .notae-actions-font-button.is-active {
+  border-color: var(--notae-accent);
+  box-shadow: inset 0 0 0 1px var(--notae-accent);
+}
+
+.notae-menu-scroll :is(.notae-actions-row-button, .notae-actions-row-link) {
+  min-height: 2rem;
+  gap: 0.55rem;
+  border-radius: 0.55rem;
+  font-size: 0.8125rem;
+}
+
+.notae-actions-switch > span {
+  background: var(--notae-surface-raised);
+}
+
+@media (forced-colors: active) {
+  .notae-actions-switch > span {
+    background: ButtonText;
+  }
+  .notae-theme .notae-menu-scroll .notae-actions-font-button.is-active {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+.notae-ai-head-controls :is(.notae-ai-scope-select, .notae-ai-new-chat, .notae-ai-rail-toggle) {
+  min-height: 2rem;
+  border-radius: 0.65rem;
+  font-size: 0.75rem;
+  box-shadow: none;
+}
+
+.notae-ai-head-controls .notae-ai-rail-toggle {
+  width: 2rem;
+  font-size: 1rem;
+}
+
+.notae-ai-welcome {
+  margin: auto;
+  max-width: 13rem;
+  text-align: center;
+  font-size: 0.875rem;
+  color: var(--notae-heading-ink);
+}
+
+.notae-ai-welcome .notae-icon-svg {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  margin: 0 auto 0.65rem;
+  color: var(--notae-accent);
+}
+
+.notae-ai-welcome p {
+  margin: 0.375rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--notae-muted);
+}
+
+.notae-ai-welcome:not(:only-child) {
+  display: none;
+}
+
+.notae-ai-compose-actions [data-ai-rail-target="submitButton"] {
+  padding: 0.5rem 1rem;
+  min-height: 2.125rem;
+  border-radius: 0.7rem;
+  box-shadow: none;
+}
+
+/* Keep the greeting and search aligned to the same columns as today's work. */
+.notae-workspace-home--landing {
+  width: 100%;
+  container: home / inline-size;
+}
+
+.notae-workspace-home-hero-shell .notae-workspace-home-banner-inner {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+}
+
+@container home (min-width: 68rem) {
+  .notae-workspace-home-hero-shell .notae-workspace-home-banner-inner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.notae-workspace-home-search .notae-auth-input::placeholder {
+  color: var(--notae-muted);
+  opacity: 1;
+}
+
+.notae-theme .notae-home-search-field .notae-auth-input:not(:focus) {
+  border-color: var(--notae-border-muted);
+}
+
+.notae-home-search-field {
+  position: relative;
+  min-width: 0;
+}
+
+.notae-home-search-field .notae-icon-svg {
+  position: absolute;
+  inset-inline-start: 0.875rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--notae-muted);
+  pointer-events: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.notae-workspace-home-search .notae-auth-input {
+  padding-inline-start: 2.5rem;
+  background: var(--notae-surface-raised);
+  width: 100%;
+}
+
+.notae-theme .notae-workspace-home-search :is(.notae-auth-input, .notae-chip-button) {
+  min-height: 2.75rem;
+  border-radius: 0.85rem;
+  box-shadow: none;
+}
+
+.notae-theme .notae-workspace-home-search input[type="submit"] {
+  background: var(--notae-heading-ink);
+  color: var(--notae-surface-raised);
+  padding-inline: 1.25rem;
+}
+
+.notae-workspace-home-search .notae-search-feedback-status {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.notae-workspace-home-search .notae-home-notifications {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  color: var(--notae-text-strong);
+}
+
+.notae-home-notifications .notae-icon-svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@container home (min-width: 38rem) {
+  .notae-workspace-home-search {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+}
+
+@container home (max-width: 38rem) {
+  .notae-workspace-home-search {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .notae-home-search-field {
+    grid-column: 1 / -1;
+  }
+}
+
+.notae-workspace-home-body .notae-home-card {
+  min-width: 0;
+  border-radius: var(--notae-radius-md);
+  align-content: start;
+  padding: clamp(1rem, 1.6vw, 1.375rem);
+}
+
+.notae-workspace-home-body .notae-chip-button {
+  border-radius: 0.68rem;
+  box-shadow: none;
+}
+
+.notae-home-today .notae-home-card-head {
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.notae-home-today .notae-home-card-head h2 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  letter-spacing: -0.015em;
+}
+
+.notae-home-today .notae-icon-svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--notae-accent-strong);
+}
+
+.notae-home-today .notae-home-card-head .notae-page-subtle {
+  margin: 0.18rem 0 0 1.75rem;
+  font-size: 0.75rem;
+}
+
+.notae-home-today-empty,
+.notae-home-today-empty p {
+  margin: 0;
+}
+
+.notae-home-today-empty {
+  display: grid;
+  gap: 0.35rem;
+  padding-bottom: 0.25rem;
+  color: var(--notae-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
 }

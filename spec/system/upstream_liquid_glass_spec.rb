@@ -58,6 +58,107 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
     expect(page).to have_css('.notae-upstream-segments [role="radio"][aria-checked="true"]', text: "Week", wait: 8)
   end
 
+  it "keeps long titles and Templates inside the toolbar with both rails open" do
+    nota = workspace.pages.create!(title: "Editorial planning and creative direction for the next quarter", created_by: user)
+    visit page_path(workspace_slug: workspace.slug, id: nota)
+    toolbar = find(".notae-topbar[data-glass-ready]", wait: 12)
+    title = toolbar.find(".notae-topbar-title > span:nth-child(2)")
+    templates = toolbar.find('[data-notae-glass-active="menu"] button', text: "Templates")
+    expect(templates.evaluate_script("this.getBoundingClientRect().right")).to be < toolbar.evaluate_script("this.getBoundingClientRect().right - 6")
+    expect(title.evaluate_script("this.getBoundingClientRect().right")).to be <= toolbar.find(".notae-topbar-actions").evaluate_script("this.getBoundingClientRect().left")
+    expect(title.evaluate_script("getComputedStyle(this).textOverflow")).to eq("ellipsis")
+    expect(toolbar.evaluate_script("this.offsetHeight")).to be <= 72
+    trigger = toolbar.find('summary[aria-label="Actions"]')
+    trigger.send_keys(:enter)
+    previews = toolbar.all(".notae-actions-font-preview", count: 3)
+    expect(previews.map { |sample| sample.evaluate_script("getComputedStyle(this).fontFamily") }.uniq.size).to eq(3)
+    toolbar.find(".notae-actions-search").send_keys(:escape)
+    expect(toolbar).to have_no_css(".notae-actions-menu[open]")
+    expect(trigger.evaluate_script("this === document.activeElement")).to be(true)
+  end
+
+  it "uses the full phone menu width and keeps triggers reachable in both rendering modes" do
+    nota = workspace.pages.create!(title: "Editorial planning and creative direction", created_by: user)
+    [ 390, 320 ].each do |width|
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height: 740, deviceScaleFactor: 1, mobile: true)
+      page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [
+        { name: "prefers-reduced-transparency", value: width == 320 ? "reduce" : "no-preference" }
+      ])
+      visit page_path(workspace_slug: workspace.slug, id: nota)
+      toolbar = find(".notae-shell.is-mobile-viewport .notae-topbar")
+      expect(toolbar.find(".notae-topbar-name").evaluate_script("getComputedStyle(this).whiteSpace")).to eq("nowrap")
+      templates = toolbar.find(width == 320 ? ".notae-topbar-templates summary" : '[data-notae-glass-active="menu"] button')
+      expect(templates.evaluate_script("this.getBoundingClientRect().right")).to be < width - 10
+      %w[actions options].each do |kind|
+        trigger = toolbar.find(".notae-#{kind}-menu > summary")
+        trigger.click
+        panel = toolbar.find(".notae-#{kind}-panel.is-mobile-drilldown")
+        item = panel.find(".notae-#{kind}-mobile-nav-button", match: :first)
+        expect(panel.evaluate_script("this.getBoundingClientRect().top")).to be > trigger.evaluate_script("this.getBoundingClientRect().bottom")
+        expect(item.evaluate_script("this.offsetWidth")).to be > width * 0.8
+        item.click
+        back = panel.find(".notae-#{kind}-mobile-back")
+        back.click
+        trigger.click
+        expect(toolbar).to have_no_css(".notae-#{kind}-menu[open]")
+      end
+    end
+  end
+
+  it "keeps Grid settings clear of the viewport edges and the clock on covered Grids" do
+    grid = workspace.databases.create!(name: "Publishing", cover_preset_key: "vector-harbor-shapes")
+    14.times { |index| grid.db_rows.create!(workspace:, title: "Story #{index}") }
+    visit database_path(workspace_slug: workspace.slug, id: grid)
+    trigger = find('.notae-db-settings-menu summary[aria-label="View settings"]')
+    trigger.send_keys(:enter)
+    panel = find('.notae-db-settings-menu[data-lazy-panel-loaded-value="true"] .notae-db-settings-panel')
+    expect(panel.evaluate_script("this.getBoundingClientRect().bottom")).to be < page.evaluate_script("innerHeight - 8")
+    expect(panel.evaluate_script("this.getBoundingClientRect().top")).to be > find(".notae-topbar").evaluate_script("this.getBoundingClientRect().bottom")
+    expect(panel.evaluate_script("this.getBoundingClientRect().bottom")).to be < trigger.evaluate_script("this.getBoundingClientRect().top")
+    trigger.send_keys(:escape)
+    expect(page).to have_no_css(".notae-db-settings-menu[open]")
+    expect(trigger.evaluate_script("this === document.activeElement")).to be(true)
+
+    find("#workspace-content").execute_script("this.scrollTop = 360")
+    trigger.click
+    expect(page).to have_css(".notae-db-settings-menu[open] .notae-db-settings-panel:not(.opens-up)")
+    expect(panel.evaluate_script("this.getBoundingClientRect().top")).to be > trigger.evaluate_script("this.getBoundingClientRect().bottom")
+    expect(panel.evaluate_script("this.getBoundingClientRect().bottom")).to be < page.evaluate_script("innerHeight - 8")
+    panel.find(".notae-menu-scroll").execute_script("this.scrollTop = this.scrollHeight")
+    expect(panel.evaluate_script(<<~JS)).to be(true)
+      (() => {
+        const rect = this.getBoundingClientRect()
+        return this.contains(document.elementFromPoint(rect.right - 40, rect.bottom - 24))
+      })()
+    JS
+    find(".notae-topbar-name").click
+    expect(page).to have_no_css(".notae-db-settings-menu[open]")
+  end
+
+  it "keeps the toolbar above the Grid cover with Templates and Views open" do
+    grid = workspace.databases.create!(name: "Editorial calendar", cover_preset_key: "vector-harbor-shapes")
+    [ 1440, 320 ].each do |width|
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width:, height: 844, deviceScaleFactor: 1, mobile: width == 320)
+      visit database_path(workspace_slug: workspace.slug, id: grid)
+      buttons = all("summary.notae-db-template-button", count: 2)
+      expect(buttons.map { |button| button.evaluate_script("Math.round(this.getBoundingClientRect().y)") }.uniq.size).to eq(1)
+      buttons.each do |button|
+        button.click
+        panel = find(".notae-db-split-view-menu[open] .notae-db-split-view-panel")
+        expect(panel.evaluate_script("this.getBoundingClientRect().left")).to be >= 0
+        expect(panel.evaluate_script("this.getBoundingClientRect().right")).to be <= width
+        expect(find(".notae-topbar").evaluate_script(<<~JS)).to be(true)
+          (() => {
+            const rect = this.getBoundingClientRect()
+            return this.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))
+          })()
+        JS
+        button.send_keys(:escape)
+        expect(page).to have_no_css(".notae-db-split-view-menu[open]")
+      end
+    end
+  end
+
   it "keeps the Nota toolbar in place when its menus open" do
     nota = workspace.pages.create!(title: "Untitled", created_by: user)
     visit page_path(workspace_slug: workspace.slug, id: nota)
@@ -148,6 +249,9 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
       expect(page).to have_text("Quick calendar")
       expect(find("html").evaluate_script("getComputedStyle(this).colorScheme")).to eq("dark")
       widget = find(".notae-content-kalendarium-widget")
+      views = widget.all('.notae-upstream-segments [role="radio"]', count: 5, wait: 10)
+      expect(views.map { |view| view.evaluate_script("this.offsetTop") }.uniq.size).to eq(1)
+      expect(views.all? { |view| view.evaluate_script("this.scrollWidth <= this.clientWidth") }).to be(true)
       backgrounds = widget.evaluate_script(<<~JS)
         (() => {
           const colors = [];
@@ -166,6 +270,11 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
     expect(page).to have_no_css(".notae-shell-status-bar[data-glass-ready]")
     expect(bar).to have_css(".notae-shell-status-bar-calendar")
     clock.double_click
+    expect(bar).to have_no_css(".notae-shell-status-bar-calendar")
+    expect(bar.evaluate_script("this.offsetWidth")).to be < 260
+    clock.send_keys(:space)
+    expect(bar).to have_css(".notae-shell-status-bar-calendar")
+    clock.send_keys(:escape)
     expect(bar).to have_no_css(".notae-shell-status-bar-calendar")
   end
 

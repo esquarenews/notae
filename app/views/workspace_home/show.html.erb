@@ -21,15 +21,19 @@
                       method: :get,
                       class: "notae-workspace-home-search",
                       data: { controller: "search-feedback", action: "submit->search-feedback#start" } do |form| %>
-          <%= form.search_field :q, aria: { label: "Search workspace content" }, placeholder: "Search Notarum, blocks, and rows", class: "notae-auth-input" %>
+          <div class="notae-home-search-field">
+            <%= notae_icon_svg(:search) %>
+            <%= form.search_field :q, aria: { label: "Search workspace content" }, placeholder: "Search Notarum, blocks, and rows", class: "notae-auth-input" %>
+          </div>
           <%= form.submit "Search", class: "notae-chip-button", data: { search_feedback_target: "submit" } %>
           <span class="notae-search-feedback-status" role="status" aria-live="polite" hidden data-search-feedback-target="status">
             <span class="notae-search-feedback-spinner" aria-hidden="true"></span>
             <span>Searching...</span>
           </span>
-          <%= link_to "Notifications (#{@unread_notifications_count})",
-                      workspace_notifications_path(workspace_slug: @workspace.slug),
-                      class: "notae-chip-button" %>
+          <%= link_to workspace_notifications_path(workspace_slug: @workspace.slug), class: "notae-chip-button notae-home-notifications" do %>
+            <%= notae_icon_svg(:notifications) %>
+            <span>Notifications (<%= @unread_notifications_count %>)</span>
+          <% end %>
         <% end %>
       </section>
     </div>

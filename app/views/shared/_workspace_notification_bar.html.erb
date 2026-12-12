@@ -23,10 +23,13 @@ end %>
             class="notae-shell-status-bar-clock-button"
             aria-label="Open compact Kalendārium"
             aria-expanded="false"
+            title="Double-click to toggle the calendar · Drag to move"
             data-notification-bar-target="clockButton"
-            data-action="pointerdown->notification-bar#startDrag dblclick->notification-bar#toggleCalendar">
-      <div class="notae-shell-status-bar-clock"
-           data-notification-bar-target="clock"><%= presenter.initial_clock_label %></div>
+            data-action="pointerdown->notification-bar#startDrag dblclick->notification-bar#toggleCalendar click->notification-bar#activateClock keydown.esc->notification-bar#closeCalendar">
+      <%= notae_icon_svg(:kalendarium) %>
+      <span class="notae-shell-status-bar-clock"
+           data-notification-bar-target="clock"><%= presenter.initial_clock_label %></span>
+      <%= notae_icon_svg(:chevron_down) %>
     </button>
     <article class="notae-shell-status-bar-timesheet"
              <%= "hidden" if active_timesheet_timer.blank? %>

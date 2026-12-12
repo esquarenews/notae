@@ -121,7 +121,7 @@ function controlFor(container, kind, sources) {
       return (
         <GlassDropdownMenu tempo="quick">
           <GlassDropdownMenuTrigger className="notae-upstream-menu-trigger">
-            {iconOf(trigger)}{trigger.textContent.trim()}
+            {iconOf(trigger)}<span className="notae-template-label">{trigger.textContent.trim()}</span>
           </GlassDropdownMenuTrigger>
           <GlassDropdownMenuContent align="end" className="notae-upstream-menu">
             {Array.from(first.querySelectorAll("form button[type=submit]"), button => (

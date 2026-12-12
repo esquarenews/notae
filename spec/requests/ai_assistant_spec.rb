@@ -39,6 +39,7 @@ RSpec.describe "AI Assistant", type: :request do
     expect(response.body).to include("ai_rail_panel")
     expect(response.body).to include("ai_conversation_history_list")
     expect(response.body).to include("notae-ai-thread")
+    expect(response.body).not_to include("notae-ai-welcome")
     expect(response.body).to include("Is Mac mentioned?")
     expect(response.body).to include("Copy result")
     expect(response.body).to include("Sources")
@@ -89,6 +90,7 @@ RSpec.describe "AI Assistant", type: :request do
     expect(response.media_type).to eq("text/html")
     expect(response.body).to include('<turbo-frame id="ai_rail_panel">')
     expect(response.body).to include("notae-ai-prompt-input")
+    expect(response.body).to include("notae-ai-welcome")
     expect(response.body).to include(%(value="#{page.id}"))
   end
 

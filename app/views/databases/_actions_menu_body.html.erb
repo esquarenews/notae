@@ -76,7 +76,7 @@
               <button type="submit"
                       class="notae-actions-font-button <%= "is-active" if active_font %>"
                       aria-pressed="<%= active_font %>">
-                <span class="notae-actions-font-preview"><%= preview %></span>
+                <span class="notae-actions-font-preview" data-font="<%= key %>" aria-hidden="true"><%= preview %></span>
                 <span class="notae-actions-font-label"><%= label %></span>
               </button>
             <% end %>
@@ -85,7 +85,7 @@
                     class="notae-actions-font-button <%= "is-active" if active_font %>"
                     disabled
                     aria-pressed="<%= active_font %>">
-              <span class="notae-actions-font-preview"><%= preview %></span>
+              <span class="notae-actions-font-preview" data-font="<%= key %>" aria-hidden="true"><%= preview %></span>
               <span class="notae-actions-font-label"><%= label %></span>
             </button>
           <% end %>
