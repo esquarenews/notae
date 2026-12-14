@@ -381,7 +381,7 @@ class KalendariumController < ApplicationController
         slot: slot,
         start_minutes: start_minutes,
         end_minutes: end_minutes,
-        label: "#{starts_local.strftime("%-I:%M %p")} - #{ends_local.strftime("%-I:%M %p")}",
+        label: "#{starts_local.strftime(current_user.clock_format)} - #{ends_local.strftime(current_user.clock_format)}",
         start_local_value: starts_local.strftime("%Y-%m-%dT%H:%M"),
         end_local_value: ends_local.strftime("%Y-%m-%dT%H:%M"),
         timeline_style: [

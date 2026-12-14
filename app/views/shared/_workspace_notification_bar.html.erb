@@ -8,6 +8,7 @@ end %>
        id="notae_notification_bar_<%= notification_bar_key %>"
        aria-label="Workspace notification bar"
        data-turbo-permanent
+       data-action="notae:clock-changed@window->notification-bar#clockChanged"
        data-controller="notification-bar<%= " liquid-glass" if calendar_widget_path.present? %>"
        <% if calendar_widget_path.present? %>
          data-liquid-glass-kind-value="surface"

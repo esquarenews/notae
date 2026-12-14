@@ -3,8 +3,6 @@ class WorkspaceHomeController < ApplicationController
   include KalendariumVisibleEvents
   include RequestPerformanceInstrumentation
 
-  AGENDA_PREVIEW_SIZE = 5
-
   before_action :authenticate_user!
   before_action :set_workspace
   track_request_performance_for :show
@@ -37,13 +35,7 @@ class WorkspaceHomeController < ApplicationController
                         .order(updated_at: :desc)
                         .limit(3)
                         .to_a
-    @today = Date.current
-    load_calendar_sources
-    events = visible_calendar_events(range_start: @today.beginning_of_day, range_end: @today.tomorrow.beginning_of_day)
-    ordered_events = prioritize_calendar_day_events(events)
-    @agenda_preview = ordered_events.first(AGENDA_PREVIEW_SIZE)
-    @more_agenda_events = ordered_events.drop(AGENDA_PREVIEW_SIZE)
-    load_home_tasks
+    load_today
     @pending_agent_actions = resolve_pending_agent_actions
     @can_invite = policy(Invitation.new(workspace: @workspace)).create?
     @can_manage_memberships = @memberships.any? { |membership| policy(membership).update? }
@@ -54,7 +46,38 @@ class WorkspaceHomeController < ApplicationController
                       .limit(15)
   end
 
+  def today
+    authorize @workspace, :show?
+    load_today
+    return head :no_content if request.headers["X-Home-Version"] == @today_version
+
+    render partial: "today"
+  end
+
   private
+
+  def load_today
+    @today = Date.current
+    load_calendar_sources
+    events = visible_calendar_events(range_start: @today.beginning_of_day, range_end: @today.tomorrow.beginning_of_day)
+    @agenda_events = prioritize_calendar_day_events(events)
+    load_home_tasks
+    @today_version = today_version
+  end
+
+  def today_version
+    # Compare visible content, excluding sync timestamps and per-request form tokens.
+    events = @agenda_events.map do |event|
+      calendar = event.kalendarium_calendar
+      [ event.id, event.title, event.starts_at_utc, event.ends_at_utc, event.all_day?, calendar.name, calendar.color_hex ]
+    end
+    lists = @home_task_lists.map do |list|
+      [ list.id, list.name, list.locked?, policy(list).update?, @status_fields[list.id]&.id ]
+    end
+    tasks = @tasks_by_list.transform_values { |rows| rows.map { |row| [ row.id, row.title ] } }
+    Digest::SHA256.hexdigest([ @today, Time.zone.name, Time.current.zone, current_user.clock_format, events, lists,
+                               tasks, @select_options_by_property, @status_by_row.sort ].to_json)
+  end
 
   def load_home_tasks
     @home_task_lists = policy_scope(Database).for_workspace(@workspace).active.where(show_on_home: true)
@@ -71,7 +94,7 @@ class WorkspaceHomeController < ApplicationController
 
   def set_workspace
     @workspace = policy_scope(Workspace).find_by!(slug: params[:workspace_slug])
-    Billing::AccountCoveredWorkspaceRecovery.new(user: current_user, workspace: @workspace).call
+    Billing::AccountCoveredWorkspaceRecovery.new(user: current_user, workspace: @workspace).call if action_name == "show"
   end
 
   def greeting_for(time)

@@ -6,6 +6,7 @@ class KalendariumEvent < ApplicationRecord
   SOURCE_KINDS = %w[local provider].freeze
   STATUSES = %w[confirmed tentative cancelled].freeze
   VISIBILITIES = %w[default private public].freeze
+  HOME_FIELDS = %w[title starts_at_utc ends_at_utc all_day status rrule visibility kalendarium_calendar_id kalendarium_project_id].freeze
   SEARCH_REINDEX_CHANGE_KEYS = %w[
     title
     description
@@ -50,6 +51,9 @@ class KalendariumEvent < ApplicationRecord
 
   after_commit :enqueue_search_chunk_reindex, on: %i[create update], if: :search_chunk_reindex_required?
   after_commit :remove_search_chunks, on: :destroy
+  after_commit do
+    WorkspaceHomeChannel.refresh(workspace_id) if destroyed? || previous_changes.keys.intersect?(HOME_FIELDS)
+  end
   before_validation :normalize_reminder_offsets
 
   def all_day_range(time_zone = Time.zone)

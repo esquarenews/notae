@@ -75,6 +75,10 @@ class Database < ApplicationRecord
   scope :for_workspace, ->(workspace) { where(workspace_id: workspace.id) }
 
   before_validation :normalize_icon
+  # Rows, properties and cells touch the parent grid on change.
+  after_commit do
+    WorkspaceHomeChannel.refresh(workspace_id) if show_on_home? || saved_change_to_show_on_home?
+  end
   before_validation :normalize_name_column_text_color!, if: -> { self.class.has_column?(:name_column_text_color) }
   before_validation :normalize_name_column_background_color!, if: -> { self.class.has_column?(:name_column_background_color) }
 

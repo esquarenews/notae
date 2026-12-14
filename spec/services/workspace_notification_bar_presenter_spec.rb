@@ -11,6 +11,17 @@ RSpec.describe WorkspaceNotificationBarPresenter do
     travel_back
   end
 
+  it "uses the user's clock preference for midnight and noon" do
+    user = User.new(time_zone: "UTC")
+    midnight = described_class.new(workspace: nil, user:, reference_time: Time.utc(2026, 4, 11))
+    noon = described_class.new(workspace: nil, user:, reference_time: Time.utc(2026, 4, 11, 12))
+    expect(midnight.initial_clock_label).to end_with("00:00")
+    expect(noon.initial_clock_label).to end_with("12:00")
+    user.use_24_hour_clock = false
+    expect(midnight.initial_clock_label).to end_with("12:00 AM")
+    expect(noon.initial_clock_label).to end_with("12:00 PM")
+  end
+
   it "surfaces the clock, live calendar alert, and recent activity alerts without counting stale unread items" do
     user = User.create!(email: "notification-bar@example.com", password: "password123", time_zone: "Australia/Melbourne")
     workspace = Workspace.create!(name: "Status workspace", slug: "status-workspace", shell_status_bar_mode: "all")

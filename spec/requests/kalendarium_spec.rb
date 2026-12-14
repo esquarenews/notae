@@ -504,7 +504,7 @@ RSpec.describe "Kalendarium", type: :request do
     first_button = slot_cards.first.at_css(".notae-kalendarium-task-slot-candidate")
     expect(first_button["data-start-local"]).to eq("2026-04-13T09:00")
     expect(first_button["data-end-local"]).to eq("2026-04-13T09:20")
-    expect(first_button.at_css("strong")&.text.to_s.squish).to eq("9:00 AM - 9:20 AM")
+    expect(first_button.at_css("strong")&.text.to_s.squish).to eq("09:00 - 09:20")
 
     editor_form = document.at_css("form[action='#{confirm_schedule_in_kalendarium_database_db_row_path(workspace_slug: workspace.slug, database_id: database.id, id: row.id)}']")
     expect(editor_form).to be_present
@@ -708,6 +708,7 @@ RSpec.describe "Kalendarium", type: :request do
       slug: "tasks",
       color_hex: "#10B981"
     )
+    user.update!(use_24_hour_clock: false)
     sign_in user
 
     melbourne = ActiveSupport::TimeZone["Australia/Melbourne"]

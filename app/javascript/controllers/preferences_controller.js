@@ -19,6 +19,16 @@ export default class extends Controller {
     this.syncSystemTimeZone(false)
   }
 
+  clockSaved(event) {
+    const toggle = event.target.querySelector("input[type=checkbox]")
+    if (event.detail.success) {
+      document.body.dataset.clockFormat = toggle.checked ? "24" : "12"
+      window.dispatchEvent(new Event("notae:clock-changed"))
+    } else {
+      toggle.checked = document.body.dataset.clockFormat === "24"
+    }
+  }
+
   handleThemeChange() {
     this.applyThemeClass(this.currentThemePreference())
   }

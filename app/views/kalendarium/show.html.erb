@@ -578,7 +578,7 @@
                 <% next if zone.blank? %>
                 <li>
                   <strong><%= time_zone %></strong>
-                  <span><%= Time.current.in_time_zone(zone).strftime("%H:%M") %></span>
+                  <span><%= Time.current.in_time_zone(zone).strftime(current_user.clock_format) %></span>
                 </li>
               <% end %>
             </ul>
@@ -613,7 +613,7 @@
               <div class="notae-kalendarium-time-rail" aria-hidden="true">
                 <% 24.times do |hour| %>
                   <div class="notae-kalendarium-time-hour" style="--kal-slot-height: <%= slot_height %>px;">
-                    <span><%= format("%02d:00", hour) %></span>
+                    <span><%= Time.at(hour.hours).utc.strftime(current_user.clock_format) %></span>
                     <span class="notae-kalendarium-time-half"></span>
                   </div>
                 <% end %>
@@ -733,7 +733,7 @@
               <div class="notae-kalendarium-time-rail" aria-hidden="true">
                 <% 24.times do |hour| %>
                   <div class="notae-kalendarium-time-hour" style="--kal-slot-height: <%= slot_height %>px;">
-                    <span><%= format("%02d:00", hour) %></span>
+                    <span><%= Time.at(hour.hours).utc.strftime(current_user.clock_format) %></span>
                     <span class="notae-kalendarium-time-half"></span>
                   </div>
                 <% end %>
@@ -1138,7 +1138,7 @@
                                 data-event-dom-id="<%= agenda_dom_id %>"
                                 data-action="kalendarium-month#openEvent">
                           <strong><%= event.title %></strong>
-                          <span><%= event.all_day? ? "All day" : "#{event_starts_local.strftime('%H:%M')}–#{event_ends_local.strftime('%H:%M')}" %></span>
+                          <span><%= event.all_day? ? "All day" : "#{event_starts_local.strftime(current_user.clock_format)}–#{event_ends_local.strftime(current_user.clock_format)}" %></span>
                         </button>
                         <% if agenda_recurring %>
                           <button type="button"
