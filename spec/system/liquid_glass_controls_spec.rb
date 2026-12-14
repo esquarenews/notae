@@ -49,8 +49,35 @@ RSpec.describe "Liquid Glass controls", type: :system do
     find('[aria-label="Save glass intensity"]').send_keys(:tab)
     expect(toggle.evaluate_script("this === document.activeElement")).to be(true)
     toggle.send_keys(:space)
-    expect(page).to have_css('#settings_flash_messages [role="status"]', text: "Preferences updated.")
+    expect(page).to have_css('.notae-toaster [data-glass-toast]', text: "Preferences updated.")
     expect(user.reload.reduce_ai_loader_motion).to be(true)
+  end
+
+  it "keeps native choices and Rails status messages available when effects are off" do
+    user.update!(glass_intensity: 0)
+    visit workspace_preferences_path(workspace_slug: workspace.slug)
+    select "Sunday", from: "Start week on"
+    expect(page).to have_css('#settings_flash_messages [role="status"]', text: "Preferences updated.")
+    expect(page).to have_no_css(".notae-toaster, .notae-upstream-select")
+    expect(user.reload.start_week_on_monday).to be(false)
+  end
+
+  it "styles the native Home picker while preserving keyboard selection and autosave" do
+    list = workspace.databases.create!(name: "Editorial list", applied_template_name: "Tasks", show_on_home: true)
+    field = list.db_properties.create!(workspace:, name: "Status", property_type: "select")
+    task = list.db_rows.create!(workspace:, title: "Final review")
+    visit workspace_path(workspace.slug, show_home: 1)
+    control = find(".notae-home-task-form select")
+    if page.evaluate_script("CSS.supports('appearance: base-select') && CSS.supports('selector(select::picker(select))')")
+      expect(control.evaluate_script("getComputedStyle(this).appearance")).to eq("base-select")
+      control.click
+      expect(page).to have_css(".notae-home-task-form select:open")
+      page.driver.browser.action.send_keys(:end, :enter).perform
+    else
+      control.select("Done")
+    end
+    expect(page).to have_css(".notae-home-task-feedback", text: "Saved")
+    expect(task.db_cells.find_by!(db_property: field).value_text).to eq("done")
   end
 
   it "opens the Templates dropdown without animation or blur when requested by the device" do

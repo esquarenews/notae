@@ -56,7 +56,7 @@
   <body class="notae-theme <%= notae_theme_body_class %>"
         data-clock-format="<%= current_user&.use_24_hour_clock == false ? 12 : 24 %>"
         <% if user_signed_in? %>style="--notae-glass-intensity: <%= current_user.glass_intensity %>"<% end %>
-        data-controller="<%= [("pwa"), ("link-preferences" if user_signed_in?), ("analytics-tracker" if layout_analytics_enabled)].compact.join(" ") %>"
+        data-controller="<%= [("pwa"), ("link-preferences glass-toast" if user_signed_in?), ("analytics-tracker" if layout_analytics_enabled)].compact.join(" ") %>"
         data-pwa-authenticated-value="<%= user_signed_in? ? "true" : "false" %>"
         data-pwa-web-push-public-key-value="<%= notae_web_push_public_key %>"
         data-link-preferences-open-links-in-new-window-value="<%= user_signed_in? ? current_user.open_links_in_desktop_app? : false %>"

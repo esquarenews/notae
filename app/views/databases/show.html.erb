@@ -622,7 +622,7 @@
                     method: :patch,
                     scope: :database,
                     class: "notae-db-rows-per-page-form",
-                    data: { preserve_database_scroll: true } do |form| %>
+                    data: { preserve_database_scroll: true, controller: "liquid-glass", liquid_glass_kind_value: "select" } do |form| %>
         <% toolbar_state_params.except(:rows_page).each do |key, value| %>
           <%= hidden_field_tag key, value %>
         <% end %>

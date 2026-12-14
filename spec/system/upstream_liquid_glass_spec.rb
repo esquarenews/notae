@@ -18,6 +18,78 @@ RSpec.describe "Upstream Liquid Glass components", type: :system do
 
   after { Warden.test_reset! }
 
+  it "uses a labelled glass select with keyboard navigation and one dismissible settings toast" do
+    visit workspace_preferences_path(workspace_slug: workspace.slug)
+    week = find("form:has(#user_start_week_preference) .notae-upstream-select [role=combobox]", wait: 12)
+    expect(week.native.accessible_name).to include("Start week on")
+    week.send_keys(:enter)
+    expect(page).to have_css('[data-glass-popup] [role=option][aria-selected="true"]', text: "Monday")
+    expect(page).to have_css('[data-glass-popup] > canvas')
+    page.driver.browser.action.send_keys(:escape).perform
+    expect(week.evaluate_script("this === document.activeElement")).to be(true)
+    expect(user.reload.start_week_on_monday).to be(true)
+    week.send_keys(:enter)
+    expect(page).to have_css("[role=listbox] [role=option]", text: "Sunday")
+    page.driver.browser.action.send_keys(:end, :enter).perform
+    expect(page).to have_css('.notae-toaster [data-glass-toast][data-type=success]', text: "Preferences updated.")
+    expect(user.reload.start_week_on_monday).to be(false)
+    expect(week).to have_text("Sunday")
+    expect(page).to have_no_css("#settings_flash_messages .notae-flash")
+    expect(page).to have_css(".notae-toaster [data-glass-ready] > canvas")
+    toast = find("[data-glass-toast]")
+    toast.hover
+    toast.find('button[aria-label="Close"]').click
+    expect(page).to have_no_css("[data-glass-toast]")
+  end
+
+  it "confirms persisted title edits without moving focus or replaying on back" do
+    nota = workspace.pages.create!(title: "Editorial", created_by: user)
+    visit page_path(workspace_slug: workspace.slug, id: nota)
+    title = find('textarea[aria-label="Page title"]')
+    title.set("Editorial update")
+    expect(page).to have_css(".notae-toaster [data-glass-toast]", text: "Page saved", count: 1)
+    expect(nota.reload.title).to eq("Editorial update")
+    expect(title.evaluate_script("this === document.activeElement")).to be(true)
+    title.set("Editorial updated")
+    title.send_keys(:enter)
+    expect(page).to have_css('[data-page-title-target="status"]', text: "Saved", visible: :all)
+    expect(nota.reload.title).to eq("Editorial updated")
+    expect(page).to have_css("[data-glass-toast]", count: 1)
+    visit workspace_preferences_path(workspace_slug: workspace.slug)
+    page.go_back
+    expect(find('textarea[aria-label="Page title"]').value).to eq("Editorial updated")
+    expect(page).to have_no_css("[data-glass-toast]")
+  end
+
+  it "keeps the picker and stacked notices usable in dark mode at phone width" do
+    user.update!(theme_preference: "dark")
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 320, height: 740,
+      deviceScaleFactor: 1, mobile: true)
+    page.driver.browser.execute_cdp("Emulation.setEmulatedMedia", features: [
+      { name: "prefers-reduced-motion", value: "reduce" }
+    ])
+    visit workspace_preferences_path(workspace_slug: workspace.slug)
+    theme = find('form:has(#user_theme_preference) .notae-upstream-select [role=combobox]', wait: 10)
+    theme.click
+    picker = find('[data-glass-popup] [role=listbox]')
+    expect(picker.evaluate_script("this.getBoundingClientRect().right")).to be <= 320
+    expect(picker.find("[role=option]", text: "Dark").evaluate_script("this.offsetHeight")).to be >= 44
+    page.driver.browser.action.send_keys(:escape).perform
+    expect(page).to have_no_css("[role=listbox]")
+
+    page.execute_script(<<~JS)
+      document.getElementById("settings_flash_messages").innerHTML =
+        '<div data-glass-toast-target="stack"><p role="alert">Could not save</p><p role="status">File imported</p></div>'
+    JS
+    expect(page).to have_css(".notae-toaster [data-glass-toast]", count: 2, visible: :all)
+    front = find("[data-glass-toast][data-front][data-type=error]", text: "Could not save")
+    expect(front.evaluate_script("this.getBoundingClientRect().right")).to be <= 320
+    front.click
+    expect(page).to have_css(".notae-toaster[data-listed]", text: "File imported")
+    within(".notae-toaster") { click_button "Clear" }
+    expect(page).to have_no_css("[data-glass-toast]")
+  end
+
   it "renders the WebGL toolbar and connects the slider and switch to Rails preferences" do
     visit workspace_preferences_path(workspace_slug: workspace.slug)
     expect(page).to have_css(".notae-topbar[data-glass-ready] > canvas", wait: 15)

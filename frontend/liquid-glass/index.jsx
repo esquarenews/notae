@@ -1,8 +1,10 @@
-import { createPortal } from "react-dom"
+import { createPortal, flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
 import { getGlassEngine } from "./upstream/engine"
 import { GlassLayer } from "./upstream/glass-layer"
 import { GlassTabs } from "./upstream/glass-tabs"
+import { GlassSelect } from "./upstream/glass-select"
+import { createToaster, GlassToaster } from "./upstream/glass-toast"
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupText } from "./upstream/glass-button-group"
 import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuTrigger } from "./upstream/glass-dropdown-menu"
 import { RangeSlider } from "./upstream/controls/RangeSlider"
@@ -36,6 +38,32 @@ function iconOf(element) {
 
 function labelOf(input) {
   return Array.from(input.labels, label => label.textContent.trim()).find(Boolean) || input.getAttribute("aria-label")
+}
+
+export function mountGlassToaster(body, signal) {
+  const slot = document.createElement("div")
+  slot.setAttribute("data-turbo-temporary", "")
+  body.append(slot)
+  const root = createRoot(slot)
+  const toast = createToaster()
+  const { amount } = appearance()
+  signal.addEventListener("abort", () => {
+    toast.dismiss()
+    root.unmount()
+    slot.remove()
+  }, { once: true })
+
+  // Mount the live region before adding the first message. Keep the document
+  // still on autosave, including while the user is typing or scrolling.
+  flushSync(() => root.render(
+    <GlassToaster toaster={toast} aria-label="Notifications" className="notae-toaster"
+      gather={false} tint={1 - 0.4 * amount} blur={10.25 * amount} optics={{ refraction: amount }} />
+  ))
+  return (message, alert) => {
+    const type = alert ? "error" : "success"
+    const previous = toast.toasts().find(item => item.type === type && item.title === message)
+    toast[type](message, { id: previous?.id, duration: alert ? 10000 : 5000 })
+  }
 }
 
 function surfaceFor(container, amount) {
@@ -73,6 +101,19 @@ function controlFor(container, kind, sources) {
   switch (kind) {
     case "surface":
       return createPortal(surfaceFor(container, amount), container)
+    case "select":
+      return (
+        <GlassSelect label={labelOf(first)} value={first.value} disabled={first.disabled} tempo="quick"
+          options={Array.from(first.options, option => ({
+            label: option.label, value: option.value, disabled: option.disabled
+          }))}
+          onValueChange={value => {
+            if (value == null || value === first.value || first.disabled) return
+            first.value = value
+            first.dispatchEvent(new Event("input", { bubbles: true }))
+            first.dispatchEvent(new Event("change", { bubbles: true }))
+          }} />
+      )
     case "range":
       return (
         <RangeSlider label={labelOf(first)} value={first.valueAsNumber} min={0} max={100} step={1}
@@ -141,6 +182,7 @@ function inputsFor(element, kind) {
   switch (kind) {
     case "range": return [element.querySelector("input[type=range]")]
     case "switch": return [element.querySelector("input[type=checkbox]")]
+    case "select": return [element.querySelector("select:not([multiple], [size])")]
     case "segments":
     case "button-group": return Array.from(element.children).filter(child => child.matches("a, .notae-kalendarium-date-label"))
     case "menu": return [element.querySelector("details")]
@@ -176,6 +218,7 @@ export async function mountLiquidGlass(element, kind, signal) {
   if (usesControlRenderer) getGlassRuntime()
   const sources = inputsFor(element, kind)
   if (sources.some(source => !source) || (kind !== "surface" && sources.length === 0)) return
+  if (kind === "select" && (!labelOf(sources[0]) || sources[0].options.length > 20)) return
 
   const isSurface = kind === "surface"
   const slot = document.createElement("div")
@@ -205,6 +248,18 @@ export async function mountLiquidGlass(element, kind, signal) {
 
   signal.addEventListener("abort", dispose, { once: true })
   bodyObserver.observe(document.body, { attributes: true, attributeFilter: ["class", "style"] })
+  if (kind === "select") {
+    const [select] = sources
+    sourceObserver.observe(select, { attributes: true, childList: true, subtree: true,
+      attributeFilter: ["disabled", "selected", "label", "value"] })
+    for (const label of select.labels) {
+      label.addEventListener("click", event => {
+        if (slot.inert) return
+        event.preventDefault()
+        slot.querySelector('[role="combobox"]')?.focus()
+      }, { signal })
+    }
+  }
   if (kind === "segments" || kind === "button-group") {
     sources.forEach(source => sourceObserver.observe(source, {
       attributes: true, attributeFilter: ["href", "aria-current"], childList: true

@@ -109,6 +109,9 @@ export default class extends Controller {
 
       this.lastSavedTitle = title
       this.setStatus("Saved")
+      if (!keepalive && this.element.isConnected && this.inputTarget.value === title) {
+        this.dispatch("saved", { detail: { resource: this.resourceValue, status: this.statusTargets[0] } })
+      }
       this.updateTopbarEditedAt(responseData?.updated_at)
       this.refreshSidebarSections(responseData?.sidebar_sections_url)
     } catch (_error) {
@@ -125,6 +128,7 @@ export default class extends Controller {
 
   setStatus(message) {
     if (this.hasStatusTarget) {
+      this.statusTarget.hidden = false
       this.statusTarget.textContent = message
     }
   }

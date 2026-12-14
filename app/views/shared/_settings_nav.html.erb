@@ -91,7 +91,7 @@
   <% end %>
 
   <p class="notae-settings-nav-group">Workspace</p>
-  <div class="notae-settings-workspace-picker">
+  <div class="notae-settings-workspace-picker" data-controller="liquid-glass" data-liquid-glass-kind-value="select">
     <%= label_tag :workspace_nav_picker, "Active workspace", class: "notae-settings-workspace-picker-label" %>
     <%= select_tag :workspace_nav_picker,
                    options_for_select(workspace_nav_options, workspace_route_for.call(selected_workspace)),
