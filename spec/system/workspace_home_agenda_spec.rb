@@ -119,6 +119,9 @@ RSpec.describe "Choosing Home task lists", type: :system do
   end
 
   it "uses the saved clock on Home, the calendar and the compact calendar" do
+    # Keep the account's Melbourne day even on a computer in a different zone.
+    user.update!(auto_time_zone: false)
+    page.driver.browser.execute_cdp("Emulation.setTimezoneOverride", timezoneId: "UTC")
     calendar = workspace.kalendarium_calendars.create!(name: "Calendar", created_by: user, time_zone: user.time_zone)
     start = Time.current.in_time_zone(user.time_zone).change(hour: 14, min: 30)
     calendar.kalendarium_events.create!(workspace:, created_by: user, updated_by: user, title: "Afternoon",
@@ -127,6 +130,7 @@ RSpec.describe "Choosing Home task lists", type: :system do
     find("label[for=user_use_24_hour_clock]").click
     expect(page).to have_css("body[data-clock-format='12']")
     expect(user.reload.use_24_hour_clock).to be(false)
+    expect(user.time_zone).to eq("Australia/Melbourne")
     visit workspace_path(workspace.slug, show_home: 1)
     expect(page).to have_css(".notae-home-agenda-time", text: "2:30 PM")
     [ nil, "1" ].each do |widget|
