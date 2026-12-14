@@ -27,7 +27,7 @@ RSpec.describe "NotificationBarController JavaScript syntax" do
     expect(source).to include("renderClock()")
     expect(source).to include("Intl.DateTimeFormat")
     expect(source).to include("weekday: \"short\"")
-    expect(source).to include("minute: \"2-digit\"")
+    expect(source).to include("clockLabel(now, timeZone)")
     expect(source).to include("timeZone")
     expect(source).to include("dismissAlert(event)")
     expect(source).to include("snoozeAlert(event)")
@@ -90,5 +90,23 @@ RSpec.describe "NotificationBarController JavaScript syntax" do
     expect(source).to include("updateTimesheetTimerFromPayload(payload?.data?.active_timesheet_timer)")
     expect(source).to include("this.timesheetTimerTarget.classList.contains(\"is-stopped\")")
     expect(source).to include("formatElapsed(milliseconds)")
+  end
+
+  it "formats the shared shell and calendar clock in the selected zone, including midnight and noon" do
+    script = <<~JS
+      #{Rails.root.join("app/javascript/controllers/clock_format.js").read}
+      for (const clockFormat of ["24", "12"]) {
+        globalThis.document = { body: { dataset: { clockFormat } } }
+        for (const hour of ["13", "01", "03"]) {
+          const instant = new Date("2026-12-15T" + hour + ":05:00Z")
+          console.log(clockLabel(instant, "Australia/Melbourne"))
+        }
+      }
+    JS
+    output, result = Open3.capture2e("node", "--input-type=module", stdin_data: script)
+    expect(result.success?).to be(true), output
+    expect(output.lines.map(&:squish)).to eq([ "00:05", "12:05", "14:05", "12:05 AM", "12:05 PM", "2:05 PM" ])
+  rescue Errno::ENOENT
+    skip "node is not available in this environment"
   end
 end
