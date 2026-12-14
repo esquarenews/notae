@@ -54,6 +54,8 @@ class DbCellsController < ApplicationController
     status = normalize_task_status_value(params.fetch(:status))
     options = build_select_options_lookup(workspace_id: @workspace.id, properties: [ property ]).fetch(property.id)
     unless status.empty? || options.include?(status)
+      return head :unprocessable_entity if request.format.json?
+
       return redirect_to home_task_location, alert: "Choose a status from this grid.", status: :see_other
     end
 
@@ -69,6 +71,7 @@ class DbCellsController < ApplicationController
           locals: { task: row, list: @database, statuses: { row.id => status }, options:, editable: true, saved: true }
         )
       end
+      format.json { render json: { status: status } }
       format.html { redirect_to home_task_location, notice: "Task status saved.", status: :see_other }
     end
   end

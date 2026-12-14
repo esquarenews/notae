@@ -33,6 +33,20 @@ RSpec.describe "Tasks on workspace Home", type: :request do
     expect(lists.css("select").size).to eq(2)
   end
 
+  it "locates a linked task after a page of earlier rows is added, preserving the grid's saved view" do
+    config = { "sort_property_id" => DatabaseView::NAME_SORT_KEY, "filter_property_id" => status.id, "filter_value" => "done" }
+    view = list.database_views.create!(name: "Completed", created_by: user, view_type: :table, default: true, config_json: config)
+    link = home_tasks.at_css(".notae-home-task-title")["href"]
+    list.rows_per_page.times { |i| list.db_rows.create!(workspace:, title: "Z #{i}", position: 1) }
+
+    get link
+    expect(response).to have_http_status(:ok)
+    expect(Nokogiri::HTML(response.body).at_css("#row_#{task.id}")).to be_present
+    expect(view.reload.config_json).to eq(config)
+    get database_path(workspace_slug: workspace.slug, id: list)
+    expect(Nokogiri::HTML(response.body).at_css("#row_#{task.id}")).to be_nil
+  end
+
   it "creates a missing status cell, saves to the same grid cell on retries and maintains the grid's done styling" do
     2.times { change_status("done") }
     expect(response).to redirect_to(workspace_path(workspace.slug, show_home: 1, anchor: "home_task_db_row_#{task.id}"))

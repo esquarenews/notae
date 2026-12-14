@@ -371,6 +371,10 @@ class User < ApplicationRecord
     end
   end
 
+  def clock_format
+    use_24_hour_clock? ? "%H:%M" : "%-I:%M %p"
+  end
+
   def start_week_preference
     start_week_on_monday? ? "monday" : "sunday"
   end

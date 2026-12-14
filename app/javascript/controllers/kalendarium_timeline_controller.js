@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { clockLabel } from "controllers/clock_format"
 
 export default class extends Controller {
   static targets = ["scroller", "nowLine", "nowLineLabel"]
@@ -121,7 +122,7 @@ export default class extends Controller {
 
     const slotHeight = this.hasSlotHeightValue ? this.slotHeightValue : 28
     const topPixels = ((now.hour * 60 + now.minute + (now.second / 60.0)) / 30.0) * slotHeight
-    const labelText = `${String(now.hour).padStart(2, "0")}:${String(now.minute).padStart(2, "0")}`
+    const labelText = clockLabel(now.instant, this.zonedFormatter().resolvedOptions().timeZone)
 
     this.nowLineTargets.forEach((line) => {
       const lineDate = line.dataset.nowDate
@@ -233,7 +234,8 @@ export default class extends Controller {
 
   currentZonedTime() {
     const formatter = this.zonedFormatter()
-    const parts = formatter.formatToParts(new Date())
+    const instant = new Date()
+    const parts = formatter.formatToParts(instant)
     const fields = {}
     parts.forEach((part) => {
       if (part.type !== "literal") fields[part.type] = part.value
@@ -249,6 +251,7 @@ export default class extends Controller {
 
     return {
       date: `${year}-${month}-${day}`,
+      instant,
       hour,
       minute,
       second

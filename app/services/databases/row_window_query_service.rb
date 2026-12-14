@@ -90,7 +90,7 @@ module Databases
         return scope.order(title_order_sql, :created_at)
       end
 
-      return scope.order(:position, :created_at) unless @sort_property.present?
+      return scope.order(:position, :created_at, :id) unless @sort_property.present?
 
       alias_name = "sort_cells"
       scope = join_cell(scope, alias_name, @sort_property.id)

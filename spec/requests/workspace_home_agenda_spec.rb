@@ -54,15 +54,16 @@ RSpec.describe "Workspace Home agenda", type: :request do
     end
   end
 
-  it "keeps a busy day compact with the remaining events available in chronological order" do
+  it "shows the entire day in order without a disclosure, using the chosen clock" do
+    user.update!(use_24_hour_clock: false)
     cal = calendar("Sessions")
     start = Time.current.in_time_zone(user.time_zone).beginning_of_day + 8.hours
     7.times { |i| event(cal, "Session #{i + 1}", start + i.hours, start + i.hours + 30.minutes) }
 
     agenda = home.at_css('[aria-labelledby="home-agenda-title"]')
-    expect(agenda.css("> ol strong").map(&:text)).to eq((1..5).map { |i| "Session #{i}" })
-    expect(agenda.at_css("details summary").text).to eq("2 more events")
-    expect(agenda.css("details li strong").map(&:text)).to eq([ "Session 6", "Session 7" ])
+    expect(agenda.css("> ol strong").map(&:text)).to eq((1..7).map { |i| "Session #{i}" })
+    expect(agenda.at_css("details")).to be_nil
+    expect(agenda.text).to include("8:00 AM", "12:00 PM", "2:30 PM")
   end
 
   it "honours saved calendar selections and does not reveal events from unrelated workspaces" do
@@ -78,6 +79,26 @@ RSpec.describe "Workspace Home agenda", type: :request do
     expect(membership.reload.calendar_preferences).to eq(filters)
     membership.update!(calendar_preferences_json: { calendar_selection: { mode: "none" } })
     expect(home.css(".notae-home-agenda-list li")).to be_empty
+  end
+
+  it "refreshes only the current member's visible cards and skips unchanged versions" do
+    selected = calendar("Selected")
+    hidden = calendar("Disabled", enabled: false)
+    version = home.at_css(".notae-home-today")["data-version"]
+    path = workspace_today_path(workspace_slug: workspace.slug)
+    event(hidden, "Hidden", Time.current, 1.hour.from_now)
+    get path, headers: { "X-Home-Version" => version }
+    expect(response).to have_http_status(:no_content)
+    event(selected, "Visible", Time.current, 1.hour.from_now)
+    get path, headers: { "X-Home-Version" => version }
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("<body", "Hidden")
+    dom = Nokogiri::HTML(response.body)
+    expect(dom.css(".notae-home-agenda-list strong").map(&:text)).to eq([ "Visible" ])
+    expect(dom.at_css(".notae-home-today")["data-version"]).not_to eq(version)
+    membership.destroy!
+    get path
+    expect(response).to have_http_status(:not_found)
   end
 
   it "adds and removes an existing Tasks grid, counts active rows and respects list visibility" do

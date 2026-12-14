@@ -5,7 +5,9 @@
     <% else %>
       <% [event.starts_at_utc, event.ends_at_utc].each_with_index do |instant, index| %>
         <% local = instant.in_time_zone %>
-        <%= "–" if index.positive? %><time datetime="<%= local.iso8601 %>"><%= local.strftime(local.to_date == @today ? "%H:%M" : "%-d %b %H:%M") %></time>
+        <time datetime="<%= local.iso8601 %>">
+          <%= "–" if index.positive? %><% if local.to_date != @today %><%= local.strftime("%-d %b") %><br><% end %><%= local.strftime(current_user.clock_format) %>
+        </time>
       <% end %>
     <% end %>
   </span>

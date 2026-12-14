@@ -49,7 +49,7 @@ class WorkspaceNotificationBarPresenter
 
   def initial_clock_label
     local_time = reference_time.in_time_zone(resolved_time_zone)
-    "#{local_time.strftime('%a %-d %b')} · #{local_time.strftime('%-l:%M %p').strip}"
+    "#{local_time.strftime('%a %-d %b')} · #{local_time.strftime(user&.clock_format || "%H:%M")}"
   end
 
   def calendar_widget_date

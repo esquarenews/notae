@@ -46,6 +46,7 @@ class PreferencesController < ApplicationController
       :start_week_preference,
       :show_text_direction_controls,
       :date_format_preference,
+      :use_24_hour_clock,
       :auto_time_zone,
       :time_zone,
       :open_links_in_desktop_app,

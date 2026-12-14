@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { clockLabel } from "controllers/clock_format"
 
 const ALERT_POLL_INTERVAL_MS = 60000
 const ALERT_POLL_INITIAL_DELAY_MS = 55000
@@ -91,13 +92,16 @@ export default class extends Controller {
       month: "short",
       timeZone
     }).format(now)
-    const timeLabel = new Intl.DateTimeFormat(undefined, {
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone
-    }).format(now)
+    const timeLabel = clockLabel(now, timeZone)
 
     this.clockTarget.textContent = `${dateLabel} · ${timeLabel}`
+  }
+
+  clockChanged() {
+    this.renderClock()
+    if (this.hasCalendarFrameTarget && this.calendarFrameTarget.hasAttribute("src")) {
+      this.calendarFrameTarget.src = this.calendarFrameTarget.src
+    }
   }
 
   startTimesheetTimer() {

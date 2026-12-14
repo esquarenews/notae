@@ -18,6 +18,7 @@ RSpec.describe "Preferences", type: :request do
     expect(preferences.at_css("label[for='#{slider['id']}']").text).to eq("Glass intensity")
     expect(preferences.at_css('.notae-settings-nav [data-notae-icon="settings"] svg')).to be_present
     expect(response.body).to include("Language & Time")
+    expect(Nokogiri::HTML(response.body).at_css("#user_use_24_hour_clock[role=switch][checked]")).to be_present
     expect(response.body).to include("Desktop app")
     expect(response.body).to include("Privacy")
     expect(response.body).to include("Reduce Notae AI loader motion")
@@ -53,6 +54,7 @@ RSpec.describe "Preferences", type: :request do
               glass_intensity: "73",
               start_week_preference: "sunday",
               date_format_preference: "full_date",
+              use_24_hour_clock: "0",
               auto_time_zone: "0",
               time_zone: "UTC",
               open_links_in_desktop_app: "0",
@@ -70,6 +72,7 @@ RSpec.describe "Preferences", type: :request do
     expect(user.glass_intensity).to eq(73)
     expect(user.start_week_on_monday).to be(false)
     expect(user.date_format_preference).to eq("full_date")
+    expect(user.use_24_hour_clock).to be(false)
     expect(user.auto_time_zone).to be(false)
     expect(user.time_zone).to eq("UTC")
     expect(user.open_links_in_desktop_app).to be(false)

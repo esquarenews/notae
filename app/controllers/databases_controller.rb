@@ -37,10 +37,12 @@ class DatabasesController < ApplicationController
     @database_templates = policy_scope(DatabaseTemplate).for_workspace(@workspace).recent_first.limit(20).to_a
     @current_database_template_label = current_database_template_label
     @database_views = policy_scope(DatabaseView).for_database(@database).ordered.to_a
-    @current_view = resolve_current_view
+    @home_task_page = home_task_page
+    @current_view = @home_task_page ? @database_views.find(&:table?) : resolve_current_view
     @primary_database_view = resolve_primary_database_view
     @view_type = @current_view&.view_type || "table"
     @view_config = @current_view&.config_json.to_h || {}
+    @view_config = @view_config.except("sort_property_id", "filter_property_id", "filter_value") if @home_task_page
     resolve_filter_and_sort_settings!
     prepare_stats_template_data! if @stats_template_active
     row_query = resolve_row_query
@@ -1318,8 +1320,23 @@ class DatabasesController < ApplicationController
   end
 
   def rows_page_param
+    return @home_task_page if @home_task_page
+
     value = params[:rows_page].to_i
     value.positive? ? value : 1
+  end
+
+  # Home lists every active task in grid order. Locate it at click time, even if
+  # rows have moved or the default view normally filters this task out.
+  def home_task_page
+    return unless @task_list && params[:home_task_id].present?
+
+    rows = policy_scope(DbRow).for_database(@database).active
+    task = rows.find_by(id: params[:home_task_id])
+    return unless task
+
+    preceding = rows.where("(position, created_at, id) < (?, ?, ?)", task.position, task.created_at, task.id)
+    preceding.count / @database.rows_per_page + 1
   end
 
   def schedule_missing_cells_backfill(property_ids:, loaded_cell_count:)
