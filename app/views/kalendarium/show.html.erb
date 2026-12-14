@@ -307,7 +307,7 @@
             <span class="notae-kalendarium-refresh-glyph" aria-hidden="true">↻</span>
           <% end %>
 
-        <div class="notae-kalendarium-workspace-filter" data-controller="auto-submit">
+        <div class="notae-kalendarium-workspace-filter" data-controller="auto-submit liquid-glass" data-liquid-glass-kind-value="select">
           <% workspace_options = @workspace_options.map do |workspace_option|
                [
                  workspace_option.name,

@@ -16,10 +16,11 @@
 
       <div class="notae-pref-row">
         <div class="notae-pref-copy">
-          <p class="notae-pref-label">Theme</p>
+          <%= label_tag "user_theme_preference", "Theme", class: "notae-pref-label" %>
           <p class="notae-pref-description">Choose a theme for Notae on this device.</p>
         </div>
-        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form" do |form| %>
+        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form",
+                      data: { controller: "liquid-glass", liquid_glass_kind_value: "select" } do |form| %>
           <%= form.select :theme_preference,
                           options_for_select(User::THEME_OPTIONS, @user.theme_preference),
                           {},
@@ -78,10 +79,11 @@
 
       <div class="notae-pref-row">
         <div class="notae-pref-copy">
-          <p class="notae-pref-label">Start week on</p>
+          <%= label_tag "user_start_week_preference", "Start week on", class: "notae-pref-label" %>
           <p class="notae-pref-description">Choose whether calendars start on Monday (default) or Sunday.</p>
         </div>
-        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form" do |form| %>
+        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form",
+                      data: { controller: "liquid-glass", liquid_glass_kind_value: "select" } do |form| %>
           <%= form.select :start_week_preference,
                           options_for_select(User::START_WEEK_OPTIONS, @user.start_week_preference),
                           {},
@@ -92,10 +94,11 @@
 
       <div class="notae-pref-row">
         <div class="notae-pref-copy">
-          <p class="notae-pref-label">Date format</p>
+          <%= label_tag "user_date_format_preference", "Date format", class: "notae-pref-label" %>
           <p class="notae-pref-description">Format used for <code>@date</code> mentions.</p>
         </div>
-        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form" do |form| %>
+        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form",
+                      data: { controller: "liquid-glass", liquid_glass_kind_value: "select" } do |form| %>
           <%= form.select :date_format_preference,
                           options_for_select(User::DATE_FORMAT_OPTIONS, @user.date_format_preference),
                           {},
@@ -150,7 +153,7 @@
 
       <div class="notae-pref-row">
         <div class="notae-pref-copy">
-          <p class="notae-pref-label">Time zone</p>
+          <%= label_tag "user_time_zone", "Time zone", class: "notae-pref-label" %>
           <p class="notae-pref-description">Choose your time zone for timestamps and time-based greetings.</p>
         </div>
         <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form" do |form| %>
@@ -200,10 +203,11 @@
 
       <div class="notae-pref-row">
         <div class="notae-pref-copy">
-          <p class="notae-pref-label">Open on start</p>
+          <%= label_tag "user_open_on_start_preference", "Open on start", class: "notae-pref-label" %>
           <p class="notae-pref-description">Choose whether to open Home page (default) or last page visited.</p>
         </div>
-        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form" do |form| %>
+        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form",
+                      data: { controller: "liquid-glass", liquid_glass_kind_value: "select" } do |form| %>
           <%= form.select :open_on_start_preference,
                           options_for_select(User::OPEN_ON_START_OPTIONS, @user.open_on_start_preference),
                           {},
@@ -218,10 +222,11 @@
 
       <div class="notae-pref-row">
         <div class="notae-pref-copy">
-          <p class="notae-pref-label">Cookie settings</p>
+          <%= label_tag "user_cookie_settings_preference", "Cookie settings", class: "notae-pref-label" %>
           <p class="notae-pref-description">Choose how much client-side storage Notae should use for this device experience.</p>
         </div>
-        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form" do |form| %>
+        <%= form_with model: @user, url: workspace_preferences_path(workspace_slug: @workspace.slug), method: :patch, class: "notae-pref-control-form",
+                      data: { controller: "liquid-glass", liquid_glass_kind_value: "select" } do |form| %>
           <%= form.select :cookie_settings_preference,
                           options_for_select(User::COOKIE_SETTINGS_OPTIONS, @user.cookie_settings_preference),
                           {},
