@@ -134,6 +134,8 @@ export default class extends Controller {
     this.installViewportHandlers()
     this.installDismissHandlers()
     this.applyPanelPosition(details)
+    const scroller = details.querySelector(".notae-menu-scroll")
+    if (scroller) scroller.scrollTop = 0
   }
 
   repositionOpenMenu(event) {
@@ -188,6 +190,7 @@ export default class extends Controller {
     if (!details) return
 
     this.closeDetails(details)
+    details.querySelector("summary")?.focus({ preventScroll: true })
   }
 
   async handleReparentRequest(event) {
@@ -209,6 +212,8 @@ export default class extends Controller {
     if (this.viewportHandlersInstalled) return
 
     window.addEventListener("resize", this.repositionOpenMenuHandler)
+    window.visualViewport?.addEventListener("resize", this.repositionOpenMenuHandler)
+    window.visualViewport?.addEventListener("scroll", this.repositionOpenMenuHandler)
     window.addEventListener("scroll", this.repositionOpenMenuHandler, true)
     this.viewportHandlersInstalled = true
   }
@@ -218,6 +223,8 @@ export default class extends Controller {
     if (!force && this.currentOpenMenu()) return
 
     window.removeEventListener("resize", this.repositionOpenMenuHandler)
+    window.visualViewport?.removeEventListener("resize", this.repositionOpenMenuHandler)
+    window.visualViewport?.removeEventListener("scroll", this.repositionOpenMenuHandler)
     window.removeEventListener("scroll", this.repositionOpenMenuHandler, true)
     this.viewportHandlersInstalled = false
   }
@@ -263,9 +270,15 @@ export default class extends Controller {
 
     const bounds = this.visibleViewportBounds()
     panel.classList.add("is-viewport-positioned")
+    // Promote above the sticky toolbar without moving the forms out of their Stimulus scope.
+    if (panel.showPopover && !panel.matches(":popover-open")) {
+      panel.popover = "manual"
+      panel.showPopover()
+    }
+    panel.style.setProperty("--notae-menu-max-width", `${bounds.right - bounds.left}px`)
     panel.style.setProperty("--notae-menu-left", `${bounds.left}px`)
     panel.style.setProperty("--notae-menu-top", `${bounds.top}px`)
-    panel.style.setProperty("--notae-menu-max-height", `${Math.max(160, bounds.bottom - bounds.top)}px`)
+    panel.style.setProperty("--notae-menu-max-height", `${Math.max(1, bounds.bottom - bounds.top)}px`)
     panel.style.visibility = "hidden"
 
     const placement = this.computeViewportPlacement(trigger.getBoundingClientRect(), panel.getBoundingClientRect())
@@ -320,7 +333,12 @@ export default class extends Controller {
     const panel = details.querySelector(".notae-block-menu-panel")
     if (!panel) return
 
+    if (panel.hasAttribute("popover")) {
+      panel.hidePopover()
+      panel.removeAttribute("popover")
+    }
     panel.classList.remove("is-viewport-positioned")
+    panel.style.removeProperty("--notae-menu-max-width")
     panel.style.removeProperty("--notae-menu-left")
     panel.style.removeProperty("--notae-menu-top")
     panel.style.removeProperty("--notae-menu-max-height")
